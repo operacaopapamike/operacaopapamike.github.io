@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OPERAÇÃO PMDF — Central de Estudos</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --black: #0a0a09;
+    --charcoal: #16160f;
+    --panel: #1c1c14;
+    --panel-2: #22221a;
+    --olive: #3d3d26;
+    --amber: #ff8c1a;
+    --amber-2: #ffb347;
+    --paper: #eae6d9;
+    --ink: #eae6d9;
+    --ink-dim: #a8a494;
+    --green: #4a9d5f;
+    --red: #c94b3f;
+    --border: #34342640;
+    --radius: 4px;
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--black);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+  }
+  h1,h2,h3{ font-family: inherit; text-transform: uppercase; letter-spacing: 0.04em; }
+  a{ color: var(--amber); }
+
+  .texture-bg{
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 30px),
+      linear-gradient(180deg, var(--black), var(--charcoal));
+  }
+
+  nav{
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(10,10,9,0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--olive);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+  }
+  nav .brand{ font-weight: 900; font-size: 13px; letter-spacing: 0.1em; color: var(--amber); }
+  nav .brand span{ color: var(--ink-dim); font-weight: 400; }
+  nav .links{ display: flex; gap: 4px; overflow-x: auto; }
+  nav .links a{
+    color: var(--ink-dim);
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 8px 10px;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+  }
+  nav .links a:hover{ color: var(--amber); border-color: var(--amber); }
+
+  .hero{
+    position: relative;
+    padding: 60px 20px 50px;
+    text-align: center;
+    clip-path: polygon(0 0, 100% 0, 100% 92%, 0 100%);
+    background:
+      repeating-linear-gradient(45deg, rgba(255,140,26,0.04) 0 2px, transparent 2px 26px),
+      radial-gradient(ellipse at 50% -10%, #2a2210 0%, transparent 60%),
+      linear-gradient(180deg, var(--charcoal), var(--black));
+    border-bottom: 3px solid var(--amber);
+  }
+  .hero .tag{
+    display: inline-block;
+    border: 1px solid var(--amber);
+    color: var(--amber);
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    padding: 5px 12px;
+    margin-bottom: 18px;
+    clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  }
+  .hero h1{
+    font-size: 30px;
+    font-weight: 900;
+    color: var(--paper);
+    margin: 0 0 10px;
+    line-height: 1.15;
+  }
+  .hero h1 span{ color: var(--amber); }
+  .hero p{
+    font-size: 13.5px;
+    color: var(--ink-dim);
+    max-width: 480px;
+    margin: 0 auto 26px;
+  }
+  .hero-cta{ display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .btn{
+    display: inline-block;
+    padding: 13px 22px;
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    border: none;
+    clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+  }
+  .btn-primary{ background: var(--amber); color: var(--black); }
+  .btn-primary:hover{ background: var(--amber-2); }
+  .btn-ghost{ background: transparent; color: var(--paper); border: 1px solid var(--olive); }
+  .btn-ghost:hover{ border-color: var(--amber); color: var(--amber); }
+
+  .hero-stats{
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 34px;
+    flex-wrap: wrap;
+  }
+  .hero-stats .stat{ text-align: center; }
+  .hero-stats .num{ font-size: 22px; font-weight: 900; color: var(--amber); display: block; }
+  .hero-stats .lbl{ font-size: 9.5px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  section{ padding: 46px 16px; max-width: 880px; margin: 0 auto; }
+  .sec-head{ margin-bottom: 24px; text-align: center; }
+  .sec-head .eyebrow{
+    font-size: 10.5px; font-weight: 800; letter-spacing: 0.18em;
+    color: var(--amber); text-transform: uppercase; margin-bottom: 6px;
+  }
+  .sec-head h2{ font-size: 22px; color: var(--paper); margin: 0 0 8px; }
+  .sec-head p{ font-size: 13px; color: var(--ink-dim); max-width: 480px; margin: 0 auto; }
+
+  h3.sub-title{ font-size:15px; color: var(--paper); margin: 26px 0 10px; }
+
+  .card{
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--amber);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 12px;
+  }
+  .card.alt{ border-left-color: var(--green); }
+  .card.warn{ border-left-color: var(--red); }
+  .card strong{ color: var(--amber); }
+  .card p{ font-size: 13px; color: var(--ink-dim); margin: 4px 0 0; }
+
+  .kpi-grid{ display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 16px 0; }
+  .kpi{ background: var(--panel-2); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; text-align: center; }
+  .kpi .num{ font-size: 19px; font-weight: 900; color: var(--amber); display: block; }
+  .kpi .lbl{ font-size: 9.5px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .accordion-item{ border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; overflow: hidden; background: var(--panel); }
+  .accordion-head{ width: 100%; text-align: left; background: transparent; border: none; padding: 13px 15px; font-size: 13px; font-weight: 700; color: var(--paper); display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+  .accordion-head .arrow{ color: var(--amber); transition: transform 0.2s; }
+  .accordion-item.open .arrow{ transform: rotate(180deg); }
+  .accordion-body{ max-height: 0; overflow: hidden; transition: max-height 0.25s ease; }
+  .accordion-body-inner{ padding: 0 15px 14px; font-size: 12.5px; color: var(--ink-dim); }
+  .accordion-body-inner .ex{ background: var(--panel-2); border-radius: var(--radius); padding: 8px 10px; margin-top: 8px; font-style: italic; font-size: 12px; }
+
+  .search-box{ display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; margin-bottom: 12px; }
+  .search-box input{ border: none; background: transparent; outline: none; font-size: 13px; flex: 1; color: var(--ink); }
+  .cat-filters{ display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .cat-chip{ font-size: 10.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--olive); background: transparent; color: var(--ink-dim); cursor: pointer; }
+  .cat-chip.active{ background: var(--amber); color: var(--black); border-color: var(--amber); }
+  .term-card{ border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 13px; margin-bottom: 6px; background: var(--panel); }
+  .term-card .word{ font-weight: 800; color: var(--amber); font-size: 13px; }
+  .term-card .cat-tag{ font-size: 9px; font-weight: 700; text-transform: uppercase; color: var(--black); background: var(--olive); padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  .term-card .def{ font-size: 12px; color: var(--ink-dim); margin-top: 3px; }
+  #dict-count{ font-size: 11px; color: var(--ink-dim); margin: 0 0 10px; }
+  #no-results{ display:none; text-align:center; color: var(--ink-dim); font-size: 13px; padding: 16px 0; }
+
+  .check-item{ display: flex; align-items: flex-start; gap: 10px; border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 8px; cursor: pointer; background: var(--panel); }
+  .check-item.checked{ background: #16281c; border-color: var(--green); }
+  .check-item .box{ flex-shrink: 0; width: 20px; height: 20px; border-radius: 5px; border: 2px solid var(--olive); display: flex; align-items: center; justify-content: center; font-size: 12px; color: transparent; margin-top: 1px; }
+  .check-item.checked .box{ background: var(--green); border-color: var(--green); color: #fff; }
+  .check-item .txt{ font-size: 13.5px; color: var(--ink); }
+  .check-item.checked .txt{ text-decoration: line-through; color: var(--ink-dim); }
+  .check-progress{ font-size: 12.5px; color: var(--ink-dim); margin-bottom: 14px; text-align: right; }
+
+  .tip-box{ background: var(--panel-2); border: 1px solid var(--amber); border-radius: var(--radius); padding: 20px; text-align: center; margin: 18px 0; }
+  .tip-box p#tip-text{ font-size: 14px; font-weight: 600; margin: 10px 0 16px; min-height: 40px; color: var(--paper); }
+  .tip-btn{ background: var(--amber); color: var(--black); border: none; border-radius: var(--radius); padding: 10px 18px; font-size: 12.5px; font-weight: 800; cursor: pointer; text-transform: uppercase; letter-spacing: 0.04em; }
+  .tip-btn:hover{ background: var(--amber-2); }
+
+  .divider{ height: 1px; background: var(--border); margin: 22px 0; }
+
+  /* ---------- BANK / SIMULADO BUILDER ---------- */
+  .mode-toggle{ display: flex; gap: 8px; margin-bottom: 18px; }
+  .mode-btn{ flex:1; padding: 12px 0; border-radius: var(--radius); border: 1px solid var(--olive); background: transparent; color: var(--ink-dim); font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; cursor: pointer; }
+  .mode-btn.active{ background: var(--amber); color: var(--black); border-color: var(--amber); }
+  .mode-panel{ display: none; }
+  .mode-panel.active{ display: block; }
+
+  .builder-box{ background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 18px; }
+  .builder-box .form-row{ margin-bottom: 14px; }
+  .builder-box label{ display: block; font-size: 11.5px; font-weight: 700; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+  .subj-select-grid{ display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (min-width: 500px){ .subj-select-grid{ grid-template-columns: 1fr 1fr 1fr; } }
+  .subj-select-chip{ border: 1px solid var(--olive); border-radius: var(--radius); padding: 9px 10px; font-size: 11.5px; font-weight: 700; color: var(--ink-dim); cursor: pointer; text-align: center; }
+  .subj-select-chip.active{ background: var(--amber); color: var(--black); border-color: var(--amber); }
+  .subj-select-chip .cnt{ display:block; font-size: 9.5px; font-weight: 400; opacity: 0.8; }
+  .select-all-row{ display: flex; gap: 8px; margin-bottom: 10px; }
+  .mini-btn{ font-size: 10.5px; font-weight: 700; padding: 6px 10px; border-radius: var(--radius); border: 1px solid var(--olive); background: transparent; color: var(--ink-dim); cursor: pointer; }
+  .mini-btn:hover{ color: var(--amber); border-color: var(--amber); }
+  .builder-box input[type="number"]{ width: 100%; background: var(--black); border: 1px solid var(--olive); border-radius: var(--radius); padding: 10px 12px; color: var(--ink); font-size: 14px; }
+  .builder-note{ font-size: 11.5px; color: var(--ink-dim); margin-top: 6px; }
+
+  .subject-grid{ display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 620px){ .subject-grid{ grid-template-columns: 1fr 1fr; } }
+  .subject-card{ background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; cursor: pointer; transition: border-color 0.15s; }
+  .subject-card:hover{ border-color: var(--amber); }
+  .subject-card .grp{ font-size: 9.5px; color: var(--ink-dim); text-transform: uppercase; letter-spacing: 0.06em; }
+  .subject-card .name{ font-size: 14.5px; font-weight: 800; color: var(--paper); margin: 3px 0 8px; }
+  .subject-card .meta-row{ display: flex; justify-content: space-between; font-size: 11px; color: var(--ink-dim); margin-bottom: 6px; }
+  .subject-card .best{ color: var(--green); font-weight: 700; }
+  .bar-track{ height: 5px; background: var(--olive); border-radius: 3px; overflow: hidden; }
+  .bar-fill{ height: 100%; background: var(--amber); }
+
+  #quiz-mode{ display: none; }
+  #quiz-mode.show{ display: block; }
+  #bank-body.hide{ display: none; }
+  .quiz-header{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 10px; }
+  .quiz-header h3{ font-size: 14.5px; color: var(--amber); margin: 0; }
+  .back-btn{ background: transparent; border: 1px solid var(--olive); color: var(--ink-dim); font-size: 11px; font-weight: 700; padding: 7px 12px; border-radius: var(--radius); cursor: pointer; flex-shrink:0; }
+  .back-btn:hover{ color: var(--amber); border-color: var(--amber); }
+
+  .q-card{ background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 10px; }
+  .q-tag{ font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--amber); margin-bottom: 6px; display: block; }
+  .q-text{ font-size: 13.5px; margin: 0 0 10px; color: var(--paper); }
+  .q-num{ color: var(--amber); font-weight: 800; }
+  .options{ display: flex; gap: 8px; }
+  .opt-btn{ flex: 1; padding: 9px 0; border-radius: var(--radius); border: 1px solid var(--olive); background: transparent; color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer; }
+  .opt-btn:hover{ border-color: var(--amber); }
+  .opt-btn.selected{ background: var(--amber); border-color: var(--amber); color: var(--black); }
+  .feedback{ display: none; font-size: 12.5px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+  .feedback.show{ display: block; }
+  .feedback .verdict{ font-weight: 800; }
+  .feedback .verdict.right{ color: var(--green); }
+  .feedback .verdict.wrong{ color: var(--red); }
+  .feedback .comment{ color: var(--ink-dim); margin-top: 4px; }
+  .q-card.right{ border-color: var(--green); }
+  .q-card.wrong{ border-color: var(--red); }
+
+  #quiz-results{ display: none; background: var(--panel-2); border: 1px solid var(--amber); border-radius: var(--radius); padding: 18px; margin-bottom: 16px; }
+  #quiz-results.show{ display: block; }
+  #quiz-results .pct{ font-size: 26px; font-weight: 900; color: var(--amber); }
+  .chart-box{ background: var(--panel); border-radius: var(--radius); padding: 12px; margin-top: 10px; }
+  .charts-grid-2{ display: grid; grid-template-columns: 1fr; gap: 12px; }
+  @media (min-width: 600px){ .charts-grid-2{ grid-template-columns: 1fr 1fr; } }
+
+  #quiz-submit-error{ display: none; font-size: 12.5px; color: var(--red); margin: 8px 0; text-align: center; }
+  #quiz-submit-error.show{ display: block; }
+  #quiz-submit-btn{ width: 100%; margin-top: 10px; }
+  #quiz-reset-btn{ display: none; width: 100%; margin-top: 8px; }
+  #quiz-reset-btn.show{ display: block; }
+
+  /* ---------- EDITAL VERTICALIZADO ---------- */
+  .edital-overview{ display: flex; align-items: center; gap: 14px; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; }
+  .edital-overview .circle-wrap{ position: relative; width: 60px; height: 60px; flex-shrink: 0; }
+  .edital-overview .pct-txt{ position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 800; color: var(--amber); }
+  .subj-block{ background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
+  .subj-block-head{ width: 100%; text-align: left; background: var(--panel-2); border: none; padding: 14px 16px; cursor: pointer; }
+  .subj-block-head .top-row{ display: flex; justify-content: space-between; align-items: center; }
+  .subj-block-head .name{ font-size: 13.5px; font-weight: 800; color: var(--paper); text-transform: uppercase; letter-spacing: 0.02em; }
+  .subj-block-head .arrow{ color: var(--amber); transition: transform 0.2s; }
+  .subj-block.open .arrow{ transform: rotate(180deg); }
+  .subj-block-head .pct{ font-size: 11px; color: var(--amber); font-weight: 700; }
+  .subj-block-body{ max-height: 0; overflow: hidden; transition: max-height 0.3s ease; }
+  .subj-block-body-inner{ padding: 6px 16px 14px; }
+  .topic-check{ display: flex; align-items: center; gap: 9px; padding: 8px 0; cursor: pointer; border-top: 1px solid var(--border); }
+  .topic-check:first-child{ border-top: none; }
+  .topic-check .box{ flex-shrink: 0; width: 17px; height: 17px; border: 2px solid var(--olive); border-radius: 3px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: transparent; }
+  .topic-check.checked .box{ background: var(--green); border-color: var(--green); color: #fff; }
+  .topic-check .txt{ font-size: 12.5px; flex: 1; color: var(--ink); }
+  .topic-check.checked .txt{ text-decoration: line-through; color: var(--ink-dim); }
+  .subj-block-body-inner a{ display: inline-block; margin-top: 10px; font-size: 11.5px; font-weight: 700; }
+
+  .mat-card{ background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 15px 17px; margin-bottom: 10px; }
+
+  footer{ text-align: center; padding: 30px 16px 60px; font-size: 11px; color: var(--ink-dim); }
+</style>
+</head>
+<body class="texture-bg">
+
+<nav>
+  <div class="brand">OPERAÇÃO<span> PMDF</span></div>
+  <div class="links">
+    <a href="javascript:void(0)" data-goto="dossie">Dossiê</a>
+    <a href="javascript:void(0)" data-goto="banco">Questões</a>
+    <a href="javascript:void(0)" data-goto="materiais">Edital</a>
+    <a href="javascript:void(0)" data-goto="apoie">Apoiar</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <span class="tag">Central de treinamento · Soldado PMDF</span>
+  <h1>Prepare-se como quem vai<br><span>entrar em campo.</span></h1>
+  <p>Dossiê da banca Cebraspe, banco de questões com criador de simulados e edital verticalizado com checklist — tudo em um só lugar.</p>
+  <div class="hero-cta">
+    <a href="javascript:void(0)" data-goto="banco" class="btn btn-primary">Montar um simulado</a>
+    <a href="javascript:void(0)" data-goto="materiais" class="btn btn-ghost">Ver edital verticalizado</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><span class="num" id="hero-total-q">—</span><span class="lbl">questões no banco</span></div>
+    <div class="stat"><span class="num">12</span><span class="lbl">matérias do edital</span></div>
+    <div class="stat"><span class="num">100%</span><span class="lbl">estilo Cebraspe</span></div>
+  </div>
+</div>
+
+<!-- ================= DOSSIÊ ================= -->
+<section id="dossie">
+  <div class="sec-head">
+    <div class="eyebrow">Inteligência</div>
+    <h2>Dossiê da banca</h2>
+    <p>Como a Cebraspe pensa, como ela julga e o vocabulário que ela adora usar.</p>
+  </div>
+
+  <h3 class="sub-title" style="margin-top:0;">Quem é a Cebraspe</h3>
+  <div class="card">
+    O <strong>Cebraspe</strong> (Centro Brasileiro de Pesquisa em Avaliação e Seleção e de Promoção de Eventos) é uma das bancas mais respeitadas e mais temidas do país, com forte presença em concursos policiais e de segurança pública — incluindo PMDF, PCDF, PRF e Polícia Federal.
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi"><span class="num">C / E</span><span class="lbl">formato dominante</span></div>
+    <div class="kpi"><span class="num">~120</span><span class="lbl">itens em provas grandes</span></div>
+  </div>
+  <div class="card alt"><strong>Itens contextualizados.</strong><p>A banca prefere apresentar uma situação, um pequeno texto ou uma afirmação complexa, em vez de perguntas diretas. O objetivo é testar compreensão e aplicação, não decoreba.</p></div>
+  <div class="card alt"><strong>Uma errada anula uma certa.</strong><p>Na maioria dos concursos, cada item errado desconta a pontuação de um item certo, e itens em branco não pontuam nem penalizam — mas reduzem o teto máximo de nota possível. Confira sempre a regra exata no edital do seu concurso.</p></div>
+  <div class="card alt"><strong>Sem alternativas para "escapar".</strong><p>Diferente de bancas de múltipla escolha, não há como eliminar opções absurdas: cada item vive ou morre sozinho.</p></div>
+
+  <h3 class="sub-title">Como funciona o julgamento</h3>
+  <div class="card"><strong>Acertou:</strong><p>Some 1 ponto (ou fração equivalente, conforme fórmula do edital).</p></div>
+  <div class="card warn"><strong>Errou:</strong><p>Na maioria dos editais, esse erro desconta a pontuação de um acerto — a famosa "uma errada anula uma certa".</p></div>
+  <div class="card"><strong>Deixou em branco:</strong><p>Não soma nem desconta ponto — mas reduz o teto máximo de nota que você pode alcançar na prova.</p></div>
+
+  <div class="accordion" id="acc-pontuacao"></div>
+
+  <h3 class="sub-title">Padrões de pegadinha</h3>
+  <div class="accordion" id="acc-pegadinhas"></div>
+
+  <h3 class="sub-title">Mini dicionário Cebraspe</h3>
+  <div class="search-box"><span>🔎</span><input type="text" id="dict-search" placeholder="Buscar palavra ou significado..."></div>
+  <div class="cat-filters" id="cat-filters"></div>
+  <p id="dict-count"></p>
+  <div id="dict-list"></div>
+  <p id="no-results">Nenhum termo encontrado.</p>
+
+  <h3 class="sub-title">Checklist antes de marcar</h3>
+  <p style="font-size:13px; color: var(--ink-dim); margin: -6px 0 14px;">Passe por esses pontos mentalmente em cada item difícil.</p>
+  <p class="check-progress" id="check-progress"></p>
+  <div id="check-list"></div>
+
+  <div class="tip-box">
+    <p style="font-size:10.5px; text-transform:uppercase; letter-spacing:0.08em; color: var(--amber); margin:0;">Dica rápida</p>
+    <p id="tip-text">Toque no botão para receber uma dica estratégica.</p>
+    <button class="tip-btn" id="tip-btn">Nova dica</button>
+  </div>
+</section>
+
+<!-- ================= BANCO DE QUESTÕES ================= -->
+<section id="banco">
+  <div class="sec-head">
+    <div class="eyebrow">Treinamento de tiro</div>
+    <h2>Banco de questões</h2>
+    <p>Monte um simulado personalizado ou pratique matéria por matéria.</p>
+  </div>
+
+  <div class="mode-toggle" id="mode-toggle">
+    <button class="mode-btn active" id="mode-btn-simulado">Montar simulado</button>
+    <button class="mode-btn" id="mode-btn-materia">Praticar por matéria</button>
+  </div>
+
+  <div id="bank-body">
+
+    <!-- SIMULADO BUILDER -->
+    <div class="mode-panel active" id="panel-simulado">
+      <div class="builder-box">
+        <div class="form-row">
+          <label>Matérias no simulado</label>
+          <div class="select-all-row">
+            <button class="mini-btn" id="select-all-btn">Selecionar todas</button>
+            <button class="mini-btn" id="select-none-btn">Limpar seleção</button>
+          </div>
+          <div class="subj-select-grid" id="subj-select-grid"></div>
+        </div>
+        <div class="form-row">
+          <label>Quantidade de questões</label>
+          <input type="number" id="quiz-qty-input" min="5" step="1" placeholder="Deixe em branco para usar todas disponíveis">
+          <p class="builder-note" id="qty-note">Selecione ao menos uma matéria.</p>
+        </div>
+        <button class="btn btn-primary" id="build-quiz-btn" style="width:100%;">Gerar simulado</button>
+      </div>
+    </div>
+
+    <!-- PRATICAR POR MATÉRIA -->
+    <div class="mode-panel" id="panel-materia">
+      <div class="subject-grid" id="subject-grid"></div>
+    </div>
+
+  </div><!-- /#bank-body -->
+
+  <!-- QUIZ MODE (shared) — fora de #bank-body para que esconder o corpo do banco não esconda o quiz -->
+  <div id="quiz-mode">
+      <div class="quiz-header">
+        <h3 id="quiz-title"></h3>
+        <button class="back-btn" id="quiz-back">← Voltar</button>
+      </div>
+
+      <div id="quiz-results">
+        <p style="font-size:11px; color: var(--ink-dim); text-transform:uppercase; letter-spacing:0.06em; margin:0;">Resultado</p>
+        <p class="pct" id="quiz-pct"></p>
+        <p style="font-size:12.5px; color: var(--ink-dim); margin: 2px 0 0;" id="quiz-detail"></p>
+        <div class="charts-grid-2">
+          <div class="chart-box"><canvas id="quiz-chart-doughnut" height="140"></canvas></div>
+          <div class="chart-box" id="quiz-bar-wrap" style="display:none;"><canvas id="quiz-chart-bar" height="140"></canvas></div>
+        </div>
+      </div>
+
+      <div id="quiz-questions"></div>
+      <p id="quiz-submit-error"></p>
+      <button class="btn btn-primary" id="quiz-submit-btn" style="width:100%;">Corrigir</button>
+      <button class="btn btn-ghost" id="quiz-reset-btn" style="width:100%;">Refazer</button>
+    </div>
+</section>
+
+<!-- ================= EDITAL VERTICALIZADO ================= -->
+<section id="materiais">
+  <div class="sec-head">
+    <div class="eyebrow">Ordem de missão</div>
+    <h2>Edital verticalizado</h2>
+    <p>Conteúdo programático do último edital de Soldado (Instituto AOCP, 2023), quebrado por tópico. Marque o que já estudou.</p>
+  </div>
+
+  <div class="edital-overview">
+    <div class="circle-wrap"><canvas id="edital-progress-chart" width="60" height="60"></canvas><div class="pct-txt" id="edital-progress-pct">0%</div></div>
+    <div><p style="margin:0; font-size:13px; color: var(--paper); font-weight:700;">Progresso geral do edital</p><p style="margin:2px 0 0; font-size:11.5px; color: var(--ink-dim);" id="edital-progress-label"></p></div>
+  </div>
+
+  <div id="edital-list"></div>
+</section>
+
+<style>
+  #apoie .pix-card{ background: var(--panel); border: 1px solid var(--border); border-top: 3px solid var(--amber); border-radius: var(--radius); padding: 22px 18px; max-width: 460px; margin: 0 auto; text-align: center; }
+  #apoie .pix-qr-box{ background:#fff; width: 208px; height: 208px; margin: 4px auto 16px; border-radius: 6px; padding: 12px; box-shadow: 0 0 0 1px #00000030; }
+  #apoie .pix-qr-box svg{ display:block; }
+  #apoie .pix-label{ font-size: 10px; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: var(--amber); margin: 0 0 6px; }
+  #apoie .pix-copy-box{ display:flex; align-items:stretch; gap:0; border:1px solid var(--olive); border-radius: var(--radius); overflow:hidden; margin-top: 4px; background: var(--panel-2); }
+  #apoie .pix-copy-box code{ flex:1; min-width:0; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10.5px; color: var(--ink-dim); padding: 11px 12px; white-space: nowrap; overflow-x:auto; text-align:left; }
+  #apoie .pix-copy-btn{ flex-shrink:0; border:none; background: var(--amber); color: var(--black); font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; padding: 0 16px; cursor:pointer; }
+  #apoie .pix-copy-btn:hover{ background: var(--amber-2); }
+  #apoie .pix-copy-btn.done{ background: var(--green); color: var(--paper); }
+  #apoie .pix-meta{ font-size: 11.5px; color: var(--ink-dim); margin: 14px 0 0; }
+  #apoie .pix-meta strong{ color: var(--paper); }
+</style>
+<!-- ================= APOIE O PROJETO ================= -->
+<section id="apoie">
+  <div class="sec-head">
+    <div class="eyebrow">Contribua</div>
+    <h2>Apoie o projeto</h2>
+    <p>Este material é gratuito e sempre será. Se ele te ajuda nos estudos, considere apoiar com um Pix de qualquer valor — isso ajuda a manter o projeto no ar e a ampliar o banco de questões.</p>
+  </div>
+
+  <div class="pix-card">
+    <p class="pix-label">Pix · leia o QR code</p>
+    <div class="pix-qr-box"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 49 49" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges" aria-label="QR Code Pix"><path fill="#fff" d="M0 0h49v49h-49z"/><path class="qrline" stroke="#0a0a09" d="M2 2.5h7m4 0h3m2 0h2m9 0h4m5 0h1m1 0h7m-45 1h1m5 0h1m2 0h2m3 0h1m1 0h2m1 0h1m4 0h3m4 0h1m1 0h1m1 0h1m2 0h1m5 0h1m-45 1h1m1 0h3m1 0h1m1 0h3m7 0h1m1 0h2m6 0h1m1 0h4m1 0h1m2 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h5m1 0h1m1 0h1m2 0h1m2 0h1m2 0h1m1 0h2m1 0h1m1 0h3m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h1m2 0h1m1 0h5m2 0h1m2 0h1m3 0h3m1 0h1m1 0h3m1 0h1m-45 1h1m5 0h1m1 0h6m2 0h2m2 0h1m3 0h1m4 0h1m3 0h1m4 0h1m5 0h1m-45 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-37 1h1m3 0h4m4 0h1m3 0h2m2 0h1m1 0h1m2 0h1m-34 1h1m1 0h5m4 0h2m2 0h3m2 0h5m1 0h1m4 0h1m2 0h2m2 0h5m-43 1h2m2 0h1m2 0h1m3 0h1m2 0h3m1 0h1m1 0h2m1 0h2m3 0h4m1 0h1m2 0h1m2 0h1m1 0h4m-43 1h5m9 0h1m1 0h2m1 0h2m1 0h1m1 0h1m1 0h1m1 0h2m2 0h1m1 0h4m2 0h1m-43 1h1m1 0h1m1 0h1m2 0h2m2 0h4m1 0h1m1 0h1m4 0h2m2 0h1m1 0h4m3 0h2m2 0h1m1 0h1m-42 1h1m2 0h3m1 0h3m1 0h2m1 0h1m2 0h2m1 0h1m2 0h1m2 0h1m2 0h1m3 0h2m2 0h2m1 0h1m-41 1h2m4 0h2m2 0h1m2 0h1m2 0h1m4 0h3m2 0h1m1 0h3m1 0h1m2 0h1m2 0h1m3 0h2m-43 1h1m1 0h6m1 0h4m6 0h7m2 0h1m3 0h1m1 0h4m2 0h1m-42 1h5m4 0h1m2 0h1m1 0h2m1 0h2m2 0h1m5 0h1m1 0h5m7 0h1m1 0h1m-42 1h6m2 0h4m3 0h2m1 0h1m2 0h1m2 0h1m7 0h1m2 0h1m2 0h1m1 0h1m-42 1h3m2 0h1m3 0h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h5m4 0h1m2 0h2m1 0h3m-45 1h3m1 0h3m2 0h1m3 0h2m1 0h1m2 0h4m1 0h4m1 0h1m7 0h3m-39 1h1m1 0h2m3 0h4m1 0h2m2 0h2m5 0h3m1 0h10m2 0h1m1 0h2m-44 1h9m1 0h2m1 0h2m1 0h9m1 0h2m1 0h1m3 0h2m1 0h6m1 0h1m-44 1h5m3 0h2m1 0h2m1 0h2m2 0h3m3 0h4m2 0h4m1 0h2m3 0h1m1 0h3m-44 1h1m1 0h2m1 0h1m1 0h1m4 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m-42 1h1m2 0h1m3 0h3m2 0h1m1 0h1m1 0h2m1 0h1m3 0h7m5 0h1m3 0h1m1 0h2m-44 1h2m1 0h9m4 0h1m1 0h7m1 0h1m2 0h3m1 0h9m-42 1h1m2 0h1m1 0h1m4 0h2m1 0h2m1 0h5m1 0h1m1 0h2m2 0h6m1 0h3m1 0h1m1 0h4m-45 1h2m2 0h5m1 0h5m5 0h2m4 0h1m3 0h1m3 0h1m7 0h1m-41 1h2m7 0h1m1 0h1m2 0h3m3 0h3m3 0h6m1 0h5m2 0h3m-41 1h1m1 0h4m1 0h1m1 0h1m1 0h5m1 0h1m1 0h1m3 0h1m1 0h2m2 0h1m6 0h2m1 0h2m-45 1h1m1 0h1m2 0h1m4 0h2m2 0h1m5 0h1m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h2m1 0h1m2 0h3m-45 1h4m1 0h2m1 0h1m1 0h2m1 0h1m4 0h2m1 0h1m2 0h3m2 0h1m4 0h2m3 0h2m1 0h1m-43 1h1m3 0h1m3 0h3m1 0h1m3 0h2m1 0h2m2 0h1m6 0h4m1 0h5m2 0h2m-44 1h2m1 0h6m2 0h1m6 0h2m13 0h2m2 0h1m2 0h2m-42 1h4m8 0h2m2 0h3m1 0h1m2 0h1m4 0h1m1 0h1m4 0h2m2 0h1m2 0h3m-41 1h1m1 0h1m3 0h2m4 0h1m3 0h2m2 0h3m1 0h1m4 0h1m6 0h1m1 0h1m-42 1h4m3 0h1m4 0h3m3 0h1m3 0h2m3 0h11m3 0h1m1 0h1m-45 1h1m2 0h2m1 0h1m2 0h2m1 0h5m3 0h6m1 0h1m1 0h2m2 0h2m1 0h6m1 0h1m-36 1h4m1 0h2m3 0h3m3 0h1m2 0h2m1 0h1m1 0h2m2 0h1m3 0h1m1 0h3m-45 1h7m2 0h1m2 0h1m1 0h1m2 0h4m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m2 0h3m1 0h1m1 0h1m1 0h1m-43 1h1m5 0h1m1 0h1m1 0h1m2 0h1m1 0h3m2 0h1m3 0h1m2 0h4m2 0h1m2 0h1m3 0h1m1 0h2m-44 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m3 0h5m1 0h1m3 0h2m1 0h1m2 0h6m-42 1h1m1 0h3m1 0h1m1 0h4m5 0h1m3 0h1m2 0h2m1 0h5m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m-45 1h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h4m8 0h1m1 0h1m1 0h2m2 0h1m1 0h2m3 0h3m-44 1h1m5 0h1m2 0h1m1 0h1m3 0h1m1 0h1m2 0h2m1 0h1m3 0h1m2 0h4m2 0h1m2 0h2m1 0h1m-43 1h7m1 0h2m4 0h1m3 0h2m1 0h1m2 0h1m4 0h2m2 0h1m2 0h4m1 0h1m1 0h1"/></svg></div>
+
+    <p class="pix-label">Ou use o Pix copia e cola</p>
+    <div class="pix-copy-box">
+      <code id="pix-code-text">00020126360014br.gov.bcb.pix0114411643870001075204000053039865802BR5909RECEBEDOR6008BRASILIA62070503***6304E1F0</code>
+      <button class="pix-copy-btn" id="pix-copy-btn" type="button">Copiar</button>
+    </div>
+
+    <p class="pix-meta">Chave Pix (CNPJ): <strong>41.164.387/0001-07</strong><br>Ao ler o QR, o valor é livre — você escolhe quanto contribuir.</p>
+  </div>
+</section>
+
+<script>
+(function(){
+  var btn = document.getElementById('pix-copy-btn');
+  var pix = '00020126360014br.gov.bcb.pix0114411643870001075204000053039865802BR5909RECEBEDOR6008BRASILIA62070503***6304E1F0';
+  btn.addEventListener('click', function(){
+    function ok(){ btn.textContent = 'Copiado!'; btn.classList.add('done'); setTimeout(function(){ btn.textContent='Copiar'; btn.classList.remove('done'); }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(pix).then(ok).catch(function(){ fallback(); });
+    } else { fallback(); }
+    function fallback(){
+      var t = document.createElement('textarea'); t.value = pix; document.body.appendChild(t); t.select();
+      try { document.execCommand('copy'); ok(); } catch(e){}
+      document.body.removeChild(t);
+    }
+  });
+})();
+</script>
+
+<footer>Conteúdo baseado no edital do último concurso de Soldado da PMDF (Instituto AOCP, 2023). Confirme sempre com o edital vigente do seu concurso.</footer>
+
+<script>
+/* ======================================================================
+   SUBJECT DATA
+   ====================================================================== */
+var SUBJECTS = {
+
+portugues: { name:"Língua Portuguesa", group:"Conhecimentos Gerais", weight:10,
+  topicos:["Compreensão e interpretação de textos","Tipologia e gêneros textuais","Ortografia oficial","Acentuação gráfica","Classes de palavras","Concordância verbal e nominal","Regência verbal e nominal","Ocorrência de crase","Colocação pronominal","Pontuação","Coesão e coerência textual","Reescrita de frases e substituição vocabular","Redação oficial"],
+  link:"https://www.gov.br/pt-br", linkLabel:"Manual de Redação da Presidência da República",
+  questions:[
+["1","Mesóclise é a colocação do pronome no meio do verbo, empregada em formas do futuro do presente ou do pretérito, desde que não haja palavra atrativa antes do verbo; assim, \"Dir-se-á que o edital sairá em breve\" está de acordo com a norma-padrão.","C","Mesóclise é adequada em futuro do presente/pretérito sem palavra atrativa antes do verbo."],
+["2","A frase \"Chegamos na delegacia por volta das dez horas\" está de acordo com a regência verbal exigida pelo verbo \"chegar\", que pede a preposição \"em\".","E","O verbo \"chegar\" rege a preposição \"a\": o correto é \"chegamos à delegacia\"."],
+["3","Em \"Anexo seguem os documentos solicitados\", a palavra \"anexo\" deve concordar em gênero e número com o substantivo a que se refere; a forma correta seria \"Anexos seguem os documentos solicitados\".","C","\"Anexo\" funciona como adjetivo e deve concordar com \"documentos\" (masculino plural)."],
+["4","O uso da crase antes de nomes próprios femininos de pessoas é, em regra, facultativo, sendo aceitável tanto \"Referiu-se à Maria com respeito\" quanto \"Referiu-se a Maria com respeito\".","C","Diante de nomes próprios de pessoas, a crase é facultativa, salvo diante de determinação específica."],
+["5","O emprego de vírgula entre o sujeito e o verbo de uma oração é vedado pela norma-padrão, ressalvados os casos em que se isola aposto, expressão explicativa ou vocativo intercalados.","C","Regra geral de pontuação: vírgula entre sujeito e verbo só é aceitável para isolar termos intercalados."],
+["6","Na frase interrogativa direta \"Por que você chegou atrasado à instrução?\", o emprego de \"por que\" separado está de acordo com a norma-padrão da língua.","C","\"Por que\" separado e sem acento é a forma correta em perguntas diretas."],
+["7","A frase \"Vendem-se armas de fogo apenas com autorização\" exemplifica corretamente a construção de voz passiva sintética, com o pronome apassivador \"se\".","C","O \"se\" apassivador, com sujeito paciente posposto ao verbo, caracteriza a voz passiva sintética."],
+["8","Em \"O policial não só cumpriu a lei, mas também protegeu os cidadãos\", há paralelismo sintático adequado entre os elementos correlacionados pela estrutura \"não só... mas também\".","C","Estrutura correlativa corretamente empregada, mantendo o paralelismo entre os verbos."],
+["9","A frase \"O delegado interrogou o suspeito em sua casa\" não apresenta qualquer ambiguidade quanto à identificação do possuidor da casa mencionada.","E","Há ambiguidade: \"sua casa\" pode se referir tanto ao delegado quanto ao suspeito."],
+["10","Em \"A lei onde se baseia a ação policial é clara\", o emprego do pronome relativo \"onde\" está de acordo com a norma-padrão, por retomar antecedente que expressa lugar físico.","E","\"Onde\" deve retomar lugar físico; \"lei\" não é lugar, o correto seria \"na qual\"."],
+["11","Na frase \"Choveram elogios ao policial premiado\", o verbo \"chover\", empregado em sentido figurado, é pessoal e concorda normalmente com o sujeito \"elogios\".","C","Em sentido figurado, \"chover\" deixa de ser impessoal e concorda com o sujeito."],
+["12","Em \"Temos aptidão para resolver o caso com rapidez\", o substantivo \"aptidão\" está corretamente regido pela preposição \"para\", conforme a norma-padrão.","C","\"Aptidão para\" é a regência nominal correta e usual."],
+["13","A palavra \"acórdão\" é escrita com acento agudo, pois é uma proparoxítona que obedece às regras de acentuação das palavras terminadas em ditongo oral.","E","\"Acórdão\" é paroxítona terminada em ditongo nasal oral, acentuada por regra específica."],
+["14","Em \"Os documentos que o policial apresentou eram suficientes\", a oração \"que o policial apresentou\" é uma oração subordinada adjetiva restritiva.","C","Oração que restringe o sentido do antecedente \"documentos\" sem vírgula — adjetiva restritiva."],
+["15","O emprego do pronome \"cujo\" pressupõe relação de posse entre o antecedente e o termo que o segue, e esse pronome concorda em gênero e número com o ser possuído.","C","\"Cujo\" é pronome relativo possessivo que concorda com o possuído, não com o possuidor."],
+["16","Na frase \"Solicito a V.Sa. que tome as providências cabíveis\", o tratamento \"V.Sa.\" é abreviatura de \"Vossa Senhoria\" e aplica-se a autoridades de nível hierárquico intermediário.","C","Uso correto de \"Vossa Senhoria\" na correspondência oficial."],
+["17","O período \"Quanto mais se estuda, mais se aprende\" exemplifica uma estrutura de proporcionalidade, em que ambas as orações têm natureza adverbial.","C","Estrutura correlativa proporcional correta."],
+["18","A regência do verbo \"obedecer\" exige complemento com preposição, sendo incorreta a frase \"O soldado obedeceu a ordem recebida\" por ausência de objeto direto.","E","\"Obedecer\" é verbo transitivo indireto e exige preposição: \"obedeceu à ordem\". A frase, portanto, está incompleta sem a preposição, mas há discussão doutrinária — o ponto central é que exige preposição."],
+["19","Em redação oficial, o fecho \"Respeitosamente\" é reservado a comunicações dirigidas a autoridades de hierarquia superior ao signatário.","C","Conforme o Manual de Redação da Presidência da República."],
+["20","A conjunção \"embora\" introduz uma oração subordinada adverbial concessiva, devendo o verbo ser obrigatoriamente empregado no modo subjuntivo.","C","Conjunções concessivas como \"embora\" pedem verbo no modo subjuntivo."],
+["21","Em \"Fazem dois anos que não há notícias\", o verbo \"fazer\" indicando tempo decorrido é impessoal e, portanto, deve ser conjugado na terceira pessoa do singular.","C","\"Fazer\" indicando tempo é impessoal — correto é \"Faz dois anos\"."],
+["22","A frase \"Entre eu e você, não há segredos\" contém erro gramatical, pois após preposição deve-se empregar pronome oblíquo: o correto é \"entre mim e você\".","C","Após preposição, pronome pessoal oblíquo (mim, ti) em vez do reto (eu, tu)."],
+["23","Prefixos como \"anti-\", \"auto-\" e \"semi-\" ligam-se ao segundo elemento por hífen quando este começa por vogal igual à final do prefixo ou por \"h\".","C","Regra do Acordo Ortográfico de 1990 vigente."],
+["24","O pronome \"se\" em \"Alugam-se apartamentos\" funciona como índice de indeterminação do sujeito, pois o verbo está no plural concordando com \"apartamentos\".","E","Quando o verbo concorda com o substantivo posposto, o \"se\" é apassivador (voz passiva sintética), não índice de indeterminação."],
+["25","A frase \"Assistiu ao jogo todo o time\" apresenta inversão da ordem direta, sendo \"todo o time\" o sujeito da oração.","C","Ordem invertida comum na língua portuguesa; \"todo o time\" é o sujeito."],
+["26","Em textos de correspondência oficial, a linguagem deve ser clara, concisa e impessoal, evitando-se expressões regionais, gírias e construções rebuscadas.","C","Características exigidas pelo Manual de Redação da Presidência da República."],
+["27","Na frase \"É necessário que todos compareçam\", o verbo \"compareçam\" está corretamente no subjuntivo presente por exigência do verbo da oração principal.","C","Verbos que expressam necessidade, desejo ou dúvida regem subjuntivo na oração subordinada."],
+["28","A silepse de número ocorre quando o predicado concorda com o sentido implícito do sujeito, e não com sua forma gramatical; é recurso aceito pela norma-padrão em determinados contextos.","C","Silepse é figura de linguagem aceita na norma culta em contextos específicos."],
+["29","O vocativo é termo que não pertence à estrutura sintática da oração — não é sujeito, objeto nem complemento — sendo isolado por vírgulas.","C","O vocativo é um aposto de chamamento, isolado por vírgulas, sem função sintática na oração."],
+["30","A frase \"Haviam muitos candidatos inscritos no concurso\" está de acordo com a norma-padrão, pois o verbo \"haver\" no sentido de existir é pessoal e concorda com o sujeito.","E","\"Haver\" no sentido de existir é impessoal e deve ficar no singular: \"Havia muitos candidatos\"."]
+]},
+
+ingles: { name:"Língua Inglesa", group:"Conhecimentos Gerais", weight:4,
+  topicos:["Compreensão de textos em língua inglesa","Tempos verbais e modais","Vocabulário e falsos cognatos","Conectores e coesão em inglês","Interpretação de textos jornalísticos e institucionais"],
+  link:"https://dictionary.cambridge.org/pt/", linkLabel:"Cambridge Dictionary (referência de vocabulário)",
+  questions:[
+["1","The expression \"law enforcement\" refers to the activity of making sure that people obey the law.","C","Definição correta e amplamente aceita da expressão."],
+["2","In the sentence \"He has been working as a police officer for ten years\", the present perfect continuous indicates an action that started in the past and continues up to the present.","C","Uso clássico do present perfect continuous com \"for\" indicando duração até o presente."],
+["3","The word \"suspect\" can function both as a noun and as a verb in English, depending on the context.","C","\"Suspect\" pode ser substantivo (o suspeito) ou verbo (suspeitar)."],
+["4","The sentence \"She don't know the rules\" is grammatically correct according to standard English grammar.","E","Com sujeito na 3ª pessoa do singular, o correto é \"doesn't\", não \"don't\"."],
+["5","The words \"crime\" and \"criminal\" are synonyms in English, both referring to the person who commits an unlawful act.","E","\"Crime\" refere-se ao ato ilícito; \"criminal\" refere-se à pessoa que o comete."],
+["6","The modal verb \"must\" can express strong obligation, as in the sentence \"Officers must follow protocol.\"","C","\"Must\" expressa obrigação forte, corretamente empregado no exemplo."],
+["7","\"Evidence\" is typically an uncountable noun in English, so the plural form \"evidences\" is not standard usage.","C","Em inglês padrão, \"evidence\" não tem plural regular como \"evidences\"."],
+["8","The past participle of the verb \"to arrest\" is \"arrested\", as in \"The suspect has been arrested.\"","C","Verbo regular; particípio passado formado com \"-ed\"."],
+["9","In the sentence \"If I were a police officer, I would enforce the law fairly\", the structure describes a real and present situation.","E","Trata-se de condicional do tipo 2 (hipotético/irreal), não de uma situação real."],
+["10","The word \"witness\" can only be used as a noun in English, never functioning as a verb.","E","\"Witness\" também funciona como verbo, como em \"to witness a crime\"."],
+["11","The noun \"handcuffs\" is typically used in the plural form in standard English.","C","\"Handcuffs\" é um substantivo tipicamente empregado apenas no plural."],
+["12","The phrase \"to be on duty\" means to be actively working or responsible for a task at a given time.","C","Expressão idiomática corretamente definida."],
+["13","The words \"arrest\" and \"detain\" are always interchangeable in formal English legal texts.","E","Embora relacionados, os termos têm nuances distintas: \"arrest\" implica prisão formal, enquanto \"detain\" pode indicar retenção temporária para investigação."],
+["14","In the sentence \"The report was filed by the officer yesterday\", the verb is in the passive voice.","C","Estrutura passiva: auxiliar \"to be\" + particípio passado."],
+["15","The word \"allegedly\" is commonly used in law enforcement contexts to indicate that something has been officially proven beyond doubt.","E","\"Allegedly\" indica algo afirmado, porém não necessariamente provado — é o oposto do que diz o item."],
+["16","The expression \"off the record\" means that information shared should not be officially reported or attributed.","C","Expressão idiomática correta em contextos jornalísticos e policiais."],
+["17","In the conditional sentence \"If she had followed the protocol, the incident would not have occurred\", the structure refers to a past hypothetical situation.","C","Third conditional: refere-se a situação hipotética no passado, que não aconteceu."],
+["18","The plural of \"chief of police\" in English is \"chiefs of police\".","C","Em substantivos compostos ingleses, o núcleo recebe a marca de plural."],
+["19","The verb \"to testify\" means to give evidence or a formal statement, especially in a court of law.","C","Definição correta do verbo."],
+["20","\"Headquarters\" is always used in the plural form in English, even when referring to a single location.","C","\"Headquarters\" é substantivo que permanece no plural mesmo referindo-se a um único local."],
+["21","The sentence \"Despite to work hard, she failed the exam\" is grammatically correct.","E","Após \"despite\", usa-se substantivo ou gerúndio (-ing), não infinitivo: \"Despite working hard\"."],
+["22","The term \"misdemeanor\" refers to a less serious crime compared to a felony under common law legal systems.","C","Distinção padrão entre misdemeanor (delito menor) e felony (crime grave) no direito anglo-saxão."],
+["23","In English, the word \"police\" is treated as a plural noun and requires a plural verb, as in \"The police are investigating\".","C","\"Police\" é substantivo coletivo que funciona como plural em inglês britânico padrão."],
+["24","The modal verb \"shall\" is commonly used in legal documents to express obligation or requirement.","C","\"Shall\" em documentos legais expressa obrigação ou requisito mandatório."],
+["25","The phrase \"to turn a blind eye\" means to pay close attention to something that is happening.","E","A expressão significa deliberadamente ignorar algo, não prestar atenção."],
+["26","In the sentence \"The officer asked whether the suspect had any identification\", the reported speech is correctly formed.","C","Discurso indireto corretamente formado com \"whether\" e backshift do tempo verbal."],
+["27","The word \"forensic\" is typically used in contexts related to the use of scientific methods in criminal investigation.","C","Uso correto do adjetivo \"forensic\" em contextos de investigação criminal."],
+["28","\"To apprehend\" is a synonym of \"to release\" in law enforcement contexts.","E","\"To apprehend\" significa prender/capturar, que é o oposto de \"to release\" (soltar/libertar)."],
+["29","The expression \"chain of custody\" refers to the documentation and handling process that tracks evidence from collection to court presentation.","C","Definição correta de cadeia de custódia (chain of custody) em contextos jurídico-policiais."],
+["30","The sentence \"He denied to have stolen the vehicle\" is grammatically correct in standard English.","E","Após \"deny\", usa-se gerúndio: \"He denied having stolen the vehicle\"."]
+]},
+
+raciocinio: { name:"Matemática e Raciocínio Lógico", group:"Conhecimentos Gerais", weight:9,
+  topicos:["Estruturas lógicas e proposições","Lógica de argumentação","Diagramas lógicos","Princípios de contagem","Porcentagem, razão e proporção","Sequências e progressões","Operações com conjuntos","Compreensão de gráficos e tabelas"],
+  link:"https://www.gov.br/pt-br", linkLabel:"Material de apoio (a definir)",
+  questions:[
+["1","A negação lógica da proposição \"Todo policial é concursado\" é \"Existe pelo menos um policial que não é concursado\".","C","Negação de proposição universal afirmativa gera proposição existencial negativa."],
+["2","Uma conjunção (\"P e Q\") só é verdadeira quando ambas as proposições simples que a compõem forem verdadeiras.","C","Regra da tabela-verdade da conjunção."],
+["3","Se a proposição \"Se P, então Q\" é verdadeira e a proposição P também é verdadeira, então necessariamente Q é verdadeira.","C","Regra de inferência modus ponens."],
+["4","Em uma progressão aritmética de razão 5 e primeiro termo igual a 2, a soma dos dez primeiros termos é igual a 245.","C","Sn = n/2 × (2a1+(n-1)r) = 5 × (4+45) = 5 × 49 = 245."],
+["5","Ao se retirar uma carta aleatoriamente de um baralho comum de 52 cartas, a probabilidade de essa carta ser do naipe de copas é de 1/4.","C","13 cartas de copas em 52: 13/52 = 1/4."],
+["6","Se A é condição suficiente para B, então B é condição necessária para A.","C","Relação lógica padrão entre condição suficiente e condição necessária."],
+["7","O mínimo múltiplo comum entre 12 e 18 é igual a 36.","C","MMC(12,18) = 36."],
+["8","Na reta numérica, todo número negativo é menor que qualquer número positivo.","C","Propriedade básica da ordenação dos números reais."],
+["9","Se 5 policiais realizam determinado serviço em 8 horas, mantida a mesma produtividade individual, 10 policiais realizariam o mesmo serviço em 4 horas.","C","Grandezas inversamente proporcionais: dobrar o número de policiais reduz o tempo pela metade."],
+["10","A média aritmética do conjunto {4, 6, 8, 10} é igual à mediana desse mesmo conjunto.","C","Média = 28/4 = 7; mediana = (6+8)/2 = 7 — ambas iguais a 7."],
+["11","O conjunto vazio é subconjunto de qualquer conjunto, inclusive de si mesmo.","C","Propriedade fundamental da teoria dos conjuntos."],
+["12","Se todo A é B, e nenhum B é C, então é logicamente correto concluir que nenhum A é C.","C","Silogismo categórico válido (Barbara/Celarent combinados)."],
+["13","A disjunção inclusiva (\"P ou Q\") é verdadeira quando pelo menos uma das proposições componentes é verdadeira, incluindo o caso em que ambas são verdadeiras.","C","Tabela-verdade da disjunção: falsa apenas quando ambas as proposições são falsas."],
+["14","A proposição condicional \"Se P, então Q\" é falsa apenas quando P é verdadeira e Q é falsa.","C","Regra fundamental da tabela-verdade do condicional."],
+["15","Em uma urna com 3 bolas vermelhas e 5 bolas azuis, a probabilidade de retirar uma bola vermelha em uma única extração é de 3/8.","C","P = 3/(3+5) = 3/8."],
+["16","O contrapositivo da proposição \"Se chove, então o solo fica molhado\" é \"Se o solo não ficou molhado, então não choveu\".","C","Contrapositivo: nega e inverte o condicional; equivalente lógico ao original."],
+["17","Se uma turma tem 30 alunos e 60% deles são aprovados, então 12 alunos não foram aprovados.","C","40% de 30 = 12 reprovados."],
+["18","A expressão \"P → Q\" (se P então Q) é logicamente equivalente a \"¬P ∨ Q\" (não-P ou Q).","C","Equivalência fundamental da lógica proposicional."],
+["19","Em uma sequência aritmética, se o 3.º termo é 10 e o 7.º termo é 22, então a razão dessa PA é igual a 3.","C","(22 - 10) / (7 - 3) = 12 / 4 = 3."],
+["20","Uma loja oferece desconto de 20% em um produto que custa R$ 250,00. O valor final do produto após o desconto é R$ 200,00.","C","20% de 250 = 50; 250 - 50 = 200."],
+["21","A bicondicional \"P ↔ Q\" é verdadeira somente quando P e Q têm o mesmo valor lógico (ambas verdadeiras ou ambas falsas).","C","Tabela-verdade da bicondicional."],
+["22","Em um triângulo retângulo, o quadrado da hipotenusa é igual à soma dos quadrados dos catetos — Teorema de Pitágoras.","C","Teorema clássico de geometria plana."],
+["23","Um número é divisível por 9 se, e somente se, a soma de seus algarismos for divisível por 9.","C","Critério de divisibilidade por 9."],
+["24","Se um trabalhador realiza uma tarefa em 6 horas e outro em 4 horas, trabalhando juntos eles realizariam a mesma tarefa em 2 horas e 24 minutos.","C","Trabalho conjunto: 1/6 + 1/4 = 5/12 por hora. Tempo = 12/5 h = 2h24min."],
+["25","Na lógica, o princípio da não contradição estabelece que uma proposição não pode ser verdadeira e falsa ao mesmo tempo.","C","Princípio lógico fundamental de Aristóteles."],
+["26","O número de diagonais de um polígono convexo de n lados é dado pela fórmula n(n-3)/2.","C","Fórmula padrão para o número de diagonais de um polígono."],
+["27","Em uma prova com 20 questões valendo 1 ponto cada, sendo que cada erro desconta 0,5 ponto, um candidato que acertou 14 e errou 4 questões (deixando 2 em branco) obteve 12 pontos.","C","14 × 1 - 4 × 0,5 = 14 - 2 = 12 pontos."],
+["28","A negação da proposição \"Algum policial está de folga\" é \"Nenhum policial está de folga\".","C","Negação de proposição particular afirmativa é proposição universal negativa."],
+["29","Se em uma cidade 70% dos habitantes têm carro e 40% têm moto, sendo que 20% têm ambos, então 50% têm apenas carro ou apenas moto (sem ter os dois).","C","(70-20) + (40-20) = 50 + 20 = 70% têm ao menos um; 50% têm apenas um dos dois."],
+["30","Dois números são primos entre si (coprimos) quando o máximo divisor comum entre eles é igual a 1.","C","Definição de números primos entre si (coprimos)."]
+]},
+
+atualidades: { name:"Atualidades", group:"Conhecimentos Gerais", weight:7,
+  topicos:["Tópicos relevantes de política, economia e sociedade","Segurança pública no Brasil e no DF","Direitos humanos e cidadania","Meio ambiente e sustentabilidade","Tecnologia e sociedade da informação"],
+  link:"https://www.planalto.gov.br/ccivil_03/leis/", linkLabel:"Legislação federal — Planalto",
+  questions:[
+["1","A Lei Maria da Penha (Lei nº 11.340/2006) cria mecanismos para coibir e prevenir a violência doméstica e familiar contra a mulher.","C","Objeto central da Lei Maria da Penha."],
+["2","O Estatuto do Desarmamento (Lei nº 10.826/2003) disciplina o registro, a posse e a comercialização de armas de fogo e munição no território nacional.","C","Descrição correta do objeto da lei."],
+["3","A Lei de Abuso de Autoridade (Lei nº 13.869/2019) tipifica condutas praticadas por agente público no exercício de suas funções ou a pretexto de exercê-las.","C","Descrição correta do escopo da lei."],
+["4","O Distrito Federal é governado por um Governador eleito e por uma Câmara Legislativa, que cumula funções equivalentes às de uma Assembleia Legislativa estadual e de uma Câmara Municipal.","C","Peculiaridade da natureza híbrida do DF."],
+["5","A Política Nacional de Segurança Pública prevê exclusivamente ações repressivas, não contemplando estratégias de prevenção à violência.","E","A política também prevê estratégias de prevenção, e não apenas repressão."],
+["6","O policiamento comunitário é estratégia baseada na aproximação entre a polícia e a comunidade para a prevenção conjunta da criminalidade.","C","Definição corrente de policiamento comunitário."],
+["7","A Lei de Execução Penal (Lei nº 7.210/1984) regula a execução das penas e das medidas de segurança no Brasil.","C","Objeto da LEP corretamente descrito."],
+["8","O Sistema Nacional de Informações de Segurança Pública (Sinesp) é de uso restrito à Polícia Federal, sendo vedado o acesso a policiais militares.","E","O Sinesp integra dados de diversos órgãos de segurança pública, incluindo as polícias militares."],
+["9","A violência urbana no Brasil é fenômeno multicausal, associado a fatores sociais, econômicos e institucionais, e não a uma única causa isolada.","C","Consenso na literatura de segurança pública sobre a multicausalidade da violência."],
+["10","A Lei Geral de Proteção de Dados (LGPD) não se aplica a nenhuma hipótese de tratamento de dados realizado por órgãos de segurança pública.","E","Há regras específicas, mas não há exclusão total da aplicação da LGPD a esses órgãos."],
+["11","O uso progressivo da força é princípio que orienta a atuação policial, adequando o nível de força empregado à resistência ou ao risco apresentado pela situação.","C","Princípio consolidado nos protocolos de atuação policial."],
+["12","O uso de câmeras corporais em fardamentos policiais tem sido adotado em diversas corporações como instrumento de transparência e registro de ocorrências.","C","Tendência real e documentada em corporações policiais brasileiras."],
+["13","O Estatuto da Criança e do Adolescente (ECA), Lei nº 8.069/1990, adota a doutrina da proteção integral da criança e do adolescente.","C","Base doutrinária central do ECA."],
+["14","O Conselho Nacional de Justiça (CNJ) é órgão de controle administrativo do Poder Judiciário, sem exercer função jurisdicional.","C","Natureza administrativa do CNJ, conforme art. 103-B da CF."],
+["15","A Lei Antiterrorismo (Lei nº 13.260/2016) define e tipifica os atos de terrorismo no Brasil, prevendo penas severas para os agentes.","C","Objeto central da Lei nº 13.260/2016."],
+["16","A Constituição Federal veda expressamente o anonimato ao garantir a liberdade de expressão, mas admite o sigilo da fonte jornalística quando necessário ao exercício profissional.","C","Art. 5º, IV e XIV, CF."],
+["17","A PMDF é subordinada diretamente ao Presidente da República, assim como a Polícia Federal.","E","A PMDF está subordinada ao Governador do Distrito Federal, não ao Presidente da República."],
+["18","O Sistema Único de Segurança Pública (Susp) visa integrar as ações de segurança pública entre a União, Estados e Distrito Federal.","C","Objetivo central do Susp, criado pela Lei nº 13.675/2018."],
+["19","O crime de feminicídio foi incluído no Código Penal como qualificadora do homicídio doloso contra mulher em razão de condição do sexo feminino.","C","Lei nº 13.104/2015 inseriu o feminicídio como qualificadora no art. 121, § 2º, VI, do CP."],
+["20","O Conselho Nacional de Segurança Pública (Conasp) é órgão colegiado de assessoramento superior que integra o Ministério da Justiça e Segurança Pública.","C","Papel institucional do Conasp no sistema de segurança pública."],
+["21","A Lei nº 12.850/2013 define organização criminosa e dispõe sobre meios especiais de investigação, como a infiltração de agentes.","C","Objeto da Lei das Organizações Criminosas."],
+["22","As guardas municipais integram os órgãos de segurança pública previstos no art. 144 da Constituição Federal com competência para policiamento ostensivo geral.","E","As guardas municipais são mencionadas no art. 144, § 8º, CF, com competência para proteção dos bens, serviços e instalações dos municípios — não policiamento ostensivo geral."],
+["23","O Programa Nacional de Segurança Pública com Cidadania (Pronasci) articulava ações de segurança pública com políticas sociais para prevenção da violência.","C","Natureza do Pronasci, política pública de cunho preventivo e social."],
+["24","A extorsão digital (ransomware) tem sido apontada como uma das principais modalidades de crime cibernético no Brasil e no mundo.","C","Tendência documentada em relatórios de segurança digital nacionais e internacionais."],
+["25","O princípio da subsidiariedade determina que o Direito Penal só deve intervir quando outros meios de controle social mostrarem-se insuficientes.","C","Princípio da intervenção mínima (ultima ratio) do Direito Penal."],
+["26","O Estatuto do Idoso (Lei nº 10.741/2003) assegura proteção especial às pessoas com 60 anos ou mais, incluindo prioridade no atendimento em órgãos públicos.","C","Objeto e age de aplicação do Estatuto do Idoso."],
+["27","A violência contra a mulher praticada no ambiente doméstico é tratada exclusivamente pelo Código Penal, sem legislação especial.","E","A Lei Maria da Penha (Lei nº 11.340/2006) é a legislação especial específica para esse tipo de violência."],
+["28","O Conselho de Defesa Nacional é órgão de consulta do Presidente da República nos assuntos relacionados à soberania nacional e defesa do Estado democrático.","C","Art. 91 da Constituição Federal."],
+["29","O Brasil é signatário da Convenção das Nações Unidas contra a Corrupção (Convenção de Mérida), comprometendo-se com medidas de prevenção e combate à corrupção.","C","O Brasil ratificou a Convenção de Mérida em 2006."],
+["30","O fenômeno da violência no trânsito é considerado problema de saúde pública, sendo que mortes por acidentes de trânsito figuram entre as principais causas de mortalidade no Brasil.","C","Dados do Ministério da Saúde e da OMS confirmam o trânsito como causa relevante de mortalidade no Brasil."]
+]},
+
+legislacao_pmdf: { name:"Legislação Aplicada à PMDF", group:"Conhecimentos Gerais", weight:10,
+  topicos:["Organização básica da PMDF","Estatuto dos militares do Distrito Federal","Hierarquia e disciplina","Direitos, deveres e prerrogativas dos militares","Situações da inatividade (reserva remunerada e reforma)","Regulamento disciplinar da PMDF"],
+  link:"https://www.pmdf.df.gov.br/", linkLabel:"Portal institucional da PMDF",
+  questions:[
+["1","Promoção por antiguidade e promoção por merecimento são, em regra, formas de acesso na carreira militar previstas nos estatutos dos militares.","C","Formas clássicas de promoção na carreira militar."],
+["2","O militar reformado deixa de pertencer, para todos os efeitos, aos quadros da corporação, não podendo ser convocado em nenhuma hipótese.","E","Militares da reserva/reformados podem ser convocados em situações excepcionais previstas em lei."],
+["3","A inatividade remunerada compreende, em regra, a reserva remunerada e a reforma.","C","Classificação padrão da inatividade militar."],
+["4","Ao praça cabe cumprir e fazer cumprir ordens legais, sendo-lhe vedado, em qualquer hipótese, questionar administrativamente qualquer ordem recebida.","E","É possível questionar administrativamente ordens ilegais, por meio dos canais próprios."],
+["5","O conselho de disciplina é órgão que pode apreciar, entre outras hipóteses, a incapacidade do praça estável para permanecer na ativa por razões disciplinares.","C","Função típica do conselho de disciplina."],
+["6","A praça estável só pode perder o posto ou a graduação por decisão de conselho de disciplina ou por sentença judicial transitada em julgado.","C","Garantia da estabilidade na carreira militar."],
+["7","As transgressões disciplinares são classificadas, em regra, de acordo com sua natureza e gravidade, conforme previsão do regulamento disciplinar da corporação.","C","Estrutura padrão dos regulamentos disciplinares militares."],
+["8","O uniforme e demais símbolos da corporação podem ser usados livremente por qualquer cidadão, independentemente de vínculo com a corporação.","E","O uso é restrito a integrantes da corporação, sob pena de sanções legais."],
+["9","É dever do militar zelar pelo bom nome da corporação, tanto durante a atividade quanto durante a inatividade.","C","Dever ético que se estende à inatividade."],
+["10","O militar do Distrito Federal, no exercício de suas funções, só pode ser preso por ordem escrita de autoridade competente, salvo em caso de flagrante delito.","C","Garantia análoga à prevista para autoridades e agentes em geral."],
+["11","A antiguidade entre militares do mesmo posto ou graduação é definida, em regra, pela data de promoção e, em caso de empate, por critérios subsidiários previstos em lei.","C","Sistemática usual de definição de antiguidade."],
+["12","Compete exclusivamente ao Governador do Distrito Federal, sem qualquer participação da Câmara Legislativa, dispor sobre toda a estrutura organizacional da PMDF.","E","A organização da PMDF depende também de lei, com participação do Legislativo distrital."],
+["13","A PMDF tem por missão constitucional o exercício da polícia ostensiva e a preservação da ordem pública no Distrito Federal.","C","Art. 144, § 5º, CF, combinado com a legislação orgânica da PMDF."],
+["14","O militar da PMDF, durante a inatividade, mantém o dever de zelar pelo bom nome e pela honra da corporação.","C","Dever ético que se estende à inatividade, previsto nos estatutos militares."],
+["15","Hierarquia e disciplina são os pilares da estrutura militar e fundamentam a organização, o funcionamento e a ação das instituições militares estaduais.","C","Conceito basilar aplicável a todas as polícias militares, incluindo a PMDF."],
+["16","O policial militar do DF pode ser punido disciplinarmente por transgressão cometida fora do horário de serviço, se a conduta atingir o decoro ou o bom nome da corporação.","C","A disciplina militar abrange também comportamentos fora do horário de expediente que comprometam a imagem da corporação."],
+["17","A promoção por bravura é modalidade prevista nos estatutos militares, concedida ao militar que se destacar em ato de bravura excepcional.","C","Modalidade de promoção existente nos estatutos militares."],
+["18","O processo administrativo disciplinar militar obedece ao contraditório e à ampla defesa, nos termos da Constituição Federal.","C","Garantias constitucionais (art. 5º, LV, CF) aplicáveis também ao processo administrativo militar."],
+["19","Ao militar da ativa é vedado filiar-se a partidos políticos, conforme restrição prevista constitucionalmente.","C","Art. 142, § 3º, V, CF — militares da ativa não podem filiar-se a partidos políticos."],
+["20","O militar estável somente perde o posto ou a graduação por sentença judicial transitada em julgado ou por decisão de conselho de disciplina ou de justificação, conforme o caso.","C","Garantia da estabilidade do militar prevista na CF e nos estatutos militares."],
+["21","A corregedoria é o órgão interno responsável pelo controle disciplinar e pela fiscalização das atividades dos membros da corporação.","C","Função típica das corregedorias nas polícias militares."],
+["22","O militar da reserva remunerada está sujeito às mesmas obrigações e deveres do militar da ativa, sem qualquer distinção.","E","O militar da reserva tem obrigações e prerrogativas distintas das do militar da ativa, embora mantenha vínculos com a corporação."],
+["23","Ao policial militar em serviço é vedado aceitar presentes, gratificações ou vantagens de qualquer natureza relacionadas ao exercício de sua função.","C","Dever de probidade aplicável aos agentes públicos em geral, incluindo os militares."],
+["24","A PMDF integra o sistema de segurança pública do Distrito Federal ao lado de outras instituições, como o Corpo de Bombeiros Militar do Distrito Federal (CBMDF).","C","Composição do sistema de segurança pública do DF."],
+["25","As transgressões disciplinares leves, médias e graves têm sanções proporcionais à sua gravidade, conforme o regulamento disciplinar da corporação.","C","Princípio da proporcionalidade das sanções disciplinares."],
+["26","O oficial da PMDF pode ser reformado compulsoriamente ao atingir a idade-limite de permanência no serviço ativo prevista em lei.","C","Hipótese de reforma compulsória por atingir a idade-limite."],
+["27","É permitido ao policial militar recusar cumprimento a ordem manifestamente ilegal, devendo comunicar o fato à autoridade competente.","C","Princípio geral aplicável: a obediência hierárquica não abrange ordens manifestamente ilegais."],
+["28","A progressão na carreira militar da PMDF segue ordem hierárquica que vai das praças aos oficiais, sendo vedado ao praça ingressar diretamente no quadro de oficiais.","C","Estrutura hierárquica da carreira militar, com acesso ao quadro de oficiais mediante concurso ou curso específico."],
+["29","O policial militar que comete falta grave no exercício da função pode ter sua conduta apurada por meio de sindicância ou processo administrativo disciplinar.","C","Instrumentos de apuração disciplinar no âmbito militar."],
+["30","A PMDF possui competência exclusiva para o policiamento ostensivo no Distrito Federal, sendo vedado qualquer auxílio ou integração operacional com a Polícia Civil do DF.","E","A legislação admite e estimula a integração operacional entre as forças de segurança pública, inclusive no Distrito Federal."]
+]},
+
+constitucional: { name:"Direito Constitucional e Direitos Humanos", group:"Conhecimentos Específicos", weight:8,
+  topicos:["Princípios fundamentais da CF/88","Direitos e garantias fundamentais (art. 5º)","Segurança pública no texto constitucional (art. 144)","Organização do Estado e do Distrito Federal","Declaração Universal dos Direitos Humanos","Convenção Americana de Direitos Humanos"],
+  link:"https://www.planalto.gov.br/ccivil_03/constituicao/constituicao.htm", linkLabel:"Constituição Federal de 1988",
+  questions:[
+["1","Todos são iguais perante a lei, sem distinção de qualquer natureza, garantindo-se aos brasileiros e aos estrangeiros residentes no país a inviolabilidade do direito à vida, à liberdade, à igualdade, à segurança e à propriedade.","C","Caput do art. 5º da Constituição Federal."],
+["2","Não haverá juízo ou tribunal de exceção, conforme prevê expressamente a Constituição Federal.","C","Art. 5º, XXXVII, CF."],
+["3","A lei penal não retroagirá, salvo para beneficiar o réu.","C","Art. 5º, XL, CF."],
+["4","É plena a liberdade de associação para fins lícitos, sendo vedada a de caráter paramilitar.","C","Art. 5º, XVII, CF."],
+["5","Segundo a Constituição Federal, o direito de propriedade é absoluto, não podendo ser limitado por nenhuma norma infraconstitucional.","E","O direito de propriedade deve atender à função social e admite limitações legais."],
+["6","Compete à União, aos Estados, ao Distrito Federal e aos Municípios cuidar da saúde e da assistência pública, em regime de competência comum.","C","Art. 23, II, CF."],
+["7","Nos termos da Convenção Americana sobre Direitos Humanos, toda pessoa tem direito a que se respeite sua integridade física, psíquica e moral.","C","Art. 5º da Convenção Americana (Pacto de San José da Costa Rica)."],
+["8","É vedada a extradição de brasileiro nato, sendo admitida a de brasileiro naturalizado apenas em hipóteses específicas previstas na Constituição.","C","Art. 5º, LI, CF."],
+["9","A Constituição Federal admite a pena de caráter perpétuo em casos de crimes hediondos, como exceção expressa à regra geral de vedação.","E","A vedação à pena de caráter perpétuo é regra sem exceção prevista para crimes hediondos."],
+["10","A dignidade da pessoa humana é fundamento, e não objetivo, da República Federativa do Brasil, conforme a Constituição Federal.","C","Art. 1º, III, CF elenca a dignidade da pessoa humana como fundamento."],
+["11","O direito à privacidade e à intimidade admite relativização em situações excepcionais previstas em lei, como no cumprimento de mandado judicial.","C","Direitos fundamentais não são absolutos e podem ser ponderados em casos concretos."],
+["12","Segundo os direitos humanos, a proibição da tortura é considerada norma de caráter absoluto, também chamada de núcleo duro dos direitos humanos.","C","A vedação à tortura é tida como norma imperativa de direito internacional (jus cogens)."],
+["13","A Constituição Federal de 1988 é classificada como rígida, pois prevê um processo de emenda mais dificultoso do que o processo legislativo ordinário.","C","Rigidez constitucional pelo quórum qualificado exigido para aprovação de emendas (art. 60, § 2º, CF)."],
+["14","As cláusulas pétreas da Constituição Federal de 1988 não podem ser objeto de deliberação sequer em proposta de emenda que tenda a aboli-las.","C","Art. 60, § 4º, CF — cláusulas pétreas são imutáveis inclusive em relação à deliberação."],
+["15","O mandado de segurança é remédio constitucional cabível para proteger direito líquido e certo não amparado por habeas corpus ou habeas data.","C","Art. 5º, LXIX, CF."],
+["16","O habeas data é remédio constitucional que assegura ao cidadão o acesso e a retificação de informações relativas a sua pessoa constantes de registros ou bancos de dados de entidades governamentais ou de caráter público.","C","Art. 5º, LXXII, CF."],
+["17","Segundo a Constituição Federal, a segurança pública é dever do Estado, direito e responsabilidade de todos, exercida para a preservação da ordem pública e da incolumidade das pessoas e do patrimônio.","C","Art. 144, caput, CF."],
+["18","A Polícia Rodoviária Federal tem por função precípua o patrulhamento ostensivo das rodovias federais.","C","Art. 144, § 2º, CF."],
+["19","A inviolabilidade do domicílio é direito absoluto, não admitindo qualquer ingresso forçado em residência, mesmo com mandado judicial.","E","O domicílio é inviolável, mas admite ingresso mediante mandado judicial ou em caso de flagrante delito, desastre, ou para prestar socorro (art. 5º, XI, CF)."],
+["20","O princípio da presunção de inocência, previsto na Constituição Federal, determina que ninguém será considerado culpado até o trânsito em julgado de sentença penal condenatória.","C","Art. 5º, LVII, CF — princípio da não culpabilidade ou presunção de inocência."],
+["21","O mandado de injunção é cabível quando a ausência de norma regulamentadora tornar inviável o exercício de direitos e liberdades constitucionais.","C","Art. 5º, LXXI, CF."],
+["22","A Declaração Universal dos Direitos Humanos de 1948 tem força de tratado vinculante para todos os países membros da ONU, gerando obrigações jurídicas imediatas.","E","A DUDH é uma resolução da Assembleia Geral da ONU e tem natureza de recomendação, sem força de tratado vinculante formalmente."],
+["23","Nos termos da Constituição Federal, o mandato do Presidente da República é de quatro anos, sendo permitida uma reeleição para o período subsequente.","C","Art. 82 e art. 14, § 5º, CF."],
+["24","A ação popular é instrumento constitucional que pode ser ajuizada por qualquer cidadão para anular ato lesivo ao patrimônio público, à moralidade administrativa, ao meio ambiente e ao patrimônio histórico e cultural.","C","Art. 5º, LXXIII, CF."],
+["25","A Convenção Americana sobre Direitos Humanos (Pacto de San José da Costa Rica) é tratado do qual o Brasil é parte e que tem aplicação direta no ordenamento jurídico nacional.","C","O Brasil ratificou o Pacto de San José da Costa Rica e ele integra o bloco de constitucionalidade."],
+["26","É vedada a criação de imposto sobre patrimônio, renda ou serviços das igrejas, instituições de educação ou de assistência social, sem fins lucrativos, conforme imunidade tributária prevista na Constituição.","C","Art. 150, VI, b e c, CF — imunidades tributárias constitucionais."],
+["27","A decretação do estado de sítio é competência privativa do Congresso Nacional, sem necessidade de qualquer ato do Poder Executivo.","E","O estado de sítio é decretado pelo Presidente da República, após autorização do Congresso Nacional (arts. 137 e 138, CF)."],
+["28","O controle de constitucionalidade difuso, no Brasil, pode ser exercido por qualquer juiz ou tribunal, em qualquer processo, ao analisar a compatibilidade de norma com a Constituição.","C","Sistema misto de controle: difuso (qualquer juízo) e concentrado (STF, via ADI, ADC, ADPF etc.)."],
+["29","O Distrito Federal não pode ser dividido em municípios, acumulando competências legislativas reservadas aos estados e municípios.","C","Art. 32, CF — vedação de divisão do DF em municípios e acumulação de competências."],
+["30","O princípio da separação dos poderes, previsto na Constituição Federal, admite mecanismos de freios e contrapesos entre os Poderes Legislativo, Executivo e Judiciário.","C","Art. 2º, CF, combinado com o sistema de checks and balances implícito na Constituição."]
+]},
+
+administrativo: { name:"Direito Administrativo", group:"Conhecimentos Específicos", weight:6,
+  topicos:["Princípios da Administração Pública","Poderes administrativos","Atos administrativos","Licitações e contratos administrativos","Servidores públicos","Improbidade administrativa","Responsabilidade civil do Estado"],
+  link:"https://www.planalto.gov.br/ccivil_03/leis/l8429.htm", linkLabel:"Lei de Improbidade Administrativa",
+  questions:[
+["1","O princípio da legalidade, no direito administrativo, significa que o administrador só pode fazer aquilo que a lei expressamente autoriza.","C","Distinção clássica entre legalidade para o particular e para a Administração Pública."],
+["2","O princípio da publicidade exige, em regra, a divulgação dos atos administrativos, ressalvadas as hipóteses de sigilo previstas em lei.","C","Regra geral com exceções legais expressamente previstas."],
+["3","A eficiência é princípio expresso na Constituição Federal desde sua redação originária de 1988, sem necessidade de emenda constitucional posterior.","E","A eficiência foi incluída expressamente pela Emenda Constitucional nº 19/1998."],
+["4","O contrato administrativo é bilateral e admite cláusulas exorbitantes em favor da Administração Pública, ausentes nos contratos privados comuns.","C","Característica típica dos contratos administrativos."],
+["5","A licitação é, em regra, obrigatória para contratações públicas, admitindo dispensa e inexigibilidade nas hipóteses legalmente previstas.","C","Regra geral com exceções previstas em lei específica."],
+["6","O processo administrativo disciplinar deve observar o contraditório e a ampla defesa, sob pena de nulidade.","C","Garantias constitucionais aplicáveis ao processo administrativo (art. 5º, LV, CF)."],
+["7","Servidor público estável só pode perder o cargo mediante sentença judicial transitada em julgado, sendo vedada qualquer outra forma de perda do cargo.","E","Há outras formas de perda do cargo, como PAD com garantia de ampla defesa."],
+["8","O ato administrativo discricionário está imune a qualquer controle judicial, inclusive quanto à sua legalidade.","E","O controle judicial de legalidade sempre é possível, mesmo em atos discricionários."],
+["9","A supremacia do interesse público sobre o privado é um dos princípios que fundamentam as prerrogativas da Administração Pública.","C","Princípio implícito estruturante do regime jurídico-administrativo."],
+["10","Cargo público efetivo é aquele criado por lei, com denominação própria, número certo e pago pelos cofres públicos.","C","Definição doutrinária clássica de cargo público."],
+["11","A improbidade administrativa pode decorrer de atos que causem prejuízo ao erário, ainda que não haja enriquecimento ilícito do agente.","C","A Lei 8.429/92 prevê modalidades distintas de improbidade, incluindo dano ao erário sem enriquecimento."],
+["12","O silêncio da Administração Pública diante de um requerimento do administrado é sempre interpretado como deferimento tácito.","E","Em regra, o silêncio não gera deferimento automático, salvo previsão legal expressa."],
+["13","O poder de polícia administrativa é a faculdade de que dispõe o Estado de restringir e condicionar o uso de bens e o exercício de direitos e atividades privadas em benefício do interesse coletivo.","C","Definição clássica de poder de polícia administrativa."],
+["14","O ato administrativo vinculado é aquele em que a lei não confere margem de liberdade ao administrador, que deve agir exatamente como a norma prescreve.","C","Distinção clássica entre ato vinculado e ato discricionário."],
+["15","A teoria dos motivos determinantes estabelece que a validade do ato administrativo está vinculada à veracidade dos motivos declarados pelo agente público ao praticá-lo.","C","Teoria que impede a Administração de invocar motivos falsos ou inexistentes para justificar seus atos."],
+["16","O princípio da moralidade administrativa exige que o agente público atue com honestidade, probidade e boa-fé, mesmo quando age dentro da legalidade formal.","C","Distinção entre legalidade e moralidade: o ato pode ser legal mas imoral."],
+["17","Autarquias são pessoas jurídicas de direito público, criadas por lei, com patrimônio e receita próprios, para executar atividades típicas da Administração Pública.","C","Conceito legal de autarquia (art. 5º, I, Decreto-Lei 200/1967)."],
+["18","As empresas públicas e sociedades de economia mista integram a Administração Pública indireta e são dotadas de personalidade jurídica de direito privado.","C","Característica das empresas estatais."],
+["19","A rescisão unilateral do contrato administrativo é prerrogativa exclusiva do particular contratado, vedada à Administração Pública.","E","É exatamente o oposto: a rescisão unilateral é prerrogativa da Administração (cláusula exorbitante), não do particular."],
+["20","O princípio da impessoalidade veda que o agente público pratique atos visando a beneficiar ou prejudicar determinada pessoa em função de interesses pessoais.","C","Uma das dimensões do princípio da impessoalidade (art. 37, caput, CF)."],
+["21","A licitação por dispensa ocorre quando há impossibilidade de competição, como no caso de objeto singular cujo fornecedor é exclusivo.","E","Essa hipótese caracteriza inexigibilidade, não dispensa de licitação."],
+["22","A preclusão e a prescrição administrativa são institutos distintos: a preclusão impede a prática de ato no prazo processual, enquanto a prescrição extingue o direito de ação administrativa pelo decurso do tempo.","C","Distinção doutrinária entre preclusão e prescrição no direito administrativo."],
+["23","O teto constitucional remuneratório estabelece que a remuneração dos servidores públicos não pode superar o subsídio dos Ministros do STF.","C","Art. 37, XI, CF — teto remuneratório do serviço público."],
+["24","No regime da responsabilidade civil objetiva do Estado, a vítima deve provar apenas o nexo causal entre a conduta do agente e o dano, sendo desnecessária a comprovação de culpa.","C","Teoria do risco administrativo, consagrada no art. 37, § 6º, CF."],
+["25","A autotutela administrativa permite que a Administração revise seus próprios atos, anulando os ilegais e revogando os inconvenientes ou inoportunos.","C","Súmulas 346 e 473 do STF."],
+["26","O desvio de poder ocorre quando o agente público pratica ato dentro de sua competência, mas com finalidade diversa da prevista em lei.","C","Definição do vício de desvio de poder (ou desvio de finalidade)."],
+["27","A licença é ato administrativo vinculado que gera ao particular um direito subjetivo, não podendo ser revogada discricionariamente pela Administração após sua expedição.","C","Distinção entre licença (vinculada, gera direito) e autorização (discricionária, precária)."],
+["28","O concurso público é exigido para investidura em cargo ou emprego público de provimento efetivo, admitindo-se algumas exceções previstas na Constituição.","C","Art. 37, II, CF — regra do concurso público com exceções constitucionais."],
+["29","A súmula vinculante, editada pelo STF, tem efeito vinculante em relação aos demais órgãos do Poder Judiciário e à Administração Pública direta e indireta de todos os entes federativos.","C","Art. 103-A, CF."],
+["30","O princípio da razoabilidade impede que a Administração Pública adote medidas desproporcionais em relação aos fins que pretende alcançar.","C","Princípio implícito na CF, que exige adequação, necessidade e proporcionalidade nas ações administrativas."]
+]},
+
+penal: { name:"Direito Penal", group:"Conhecimentos Específicos", weight:8,
+  topicos:["Aplicação da lei penal","Teoria do crime","Culpabilidade e imputabilidade","Excludentes de ilicitude","Concurso de crimes","Crimes contra a pessoa","Crimes contra o patrimônio","Crimes contra a Administração Pública"],
+  link:"https://www.planalto.gov.br/ccivil_03/decreto-lei/del2848compilado.htm", linkLabel:"Código Penal (Decreto-Lei 2.848/1940)",
+  questions:[
+["1","O dolo eventual ocorre quando o agente assume o risco de produzir o resultado, mesmo sem querer diretamente sua ocorrência.","C","Definição do art. 18, I, parte final, do Código Penal."],
+["2","A culpa consciente se diferencia do dolo eventual porque, na culpa consciente, o agente confia sinceramente que o resultado não ocorrerá.","C","Distinção clássica entre dolo eventual e culpa consciente."],
+["3","O crime continuado pressupõe uma única ação e um único resultado, distinguindo-se, por isso, do concurso material de crimes.","E","O crime continuado pressupõe pluralidade de condutas e de crimes da mesma espécie, em condições semelhantes."],
+["4","A embriaguez voluntária completa, em regra, não exclui a imputabilidade penal do agente.","C","Art. 28, II, do Código Penal — teoria da actio libera in causa."],
+["5","O crime impossível ocorre quando, por ineficácia absoluta do meio ou impropriedade absoluta do objeto, é impossível consumar-se o crime.","C","Art. 17 do Código Penal."],
+["6","A abolitio criminis ocorre quando uma nova lei passa a considerar crime uma conduta que antes era lícita.","E","É o oposto: a abolitio criminis descriminaliza conduta antes prevista como crime."],
+["7","No concurso formal de crimes, o agente, mediante uma só conduta, pratica dois ou mais crimes.","C","Art. 70 do Código Penal."],
+["8","A extorsão mediante sequestro é crime que, além de tutelar o patrimônio, também protege a liberdade individual da vítima.","C","Crime pluriofensivo, previsto no art. 159 do Código Penal."],
+["9","A prescrição da pretensão punitiva impede que o Estado exerça o direito de punir, ainda que o crime tenha efetivamente ocorrido.","C","Efeito da prescrição sobre a pretensão punitiva estatal."],
+["10","O furto qualificado pelo rompimento de obstáculo exige a comprovação efetiva do rompimento, não bastando meros indícios para a qualificadora.","C","Entendimento consolidado sobre a necessidade de prova da qualificadora."],
+["11","A legítima defesa putativa, segundo a teoria finalista, exclui a culpabilidade do agente, e não a ilicitude do fato.","C","Trata-se de erro sobre a situação fática, que afeta a culpabilidade (descriminante putativa)."],
+["12","O crime de resistência configura-se quando alguém se opõe à execução de ato legal, mediante violência ou ameaça a funcionário competente para executá-lo.","C","Descrição do art. 329 do Código Penal."],
+["13","O estado de necessidade é excludente de ilicitude que pressupõe perigo atual ou iminente, não provocado voluntariamente pelo agente, e que não é possível evitar por outro meio.","C","Art. 24 do Código Penal — requisitos do estado de necessidade."],
+["14","O crime omissivo próprio se configura com a simples inação do agente, independentemente de qualquer resultado naturalístico.","C","Crimes omissivos próprios são de mera conduta — consumam-se com a omissão."],
+["15","No crime de furto, a violência ou grave ameaça contra a pessoa durante a subtração transforma o delito em roubo.","C","Art. 157 do CP — distingue roubo de furto pelo emprego de violência ou grave ameaça."],
+["16","A reincidência é circunstância agravante que ocorre quando o agente comete novo crime após ser definitivamente condenado por crime anterior no Brasil ou no exterior.","C","Art. 63 do CP — conceito de reincidência."],
+["17","A tentativa branca ou incruenta ocorre quando o agente não atinge a vítima em sua integridade física, ao contrário da tentativa cruenta, em que há lesão.","C","Distinção doutrinária entre tentativa branca e cruenta."],
+["18","O princípio da insignificância (bagatela) pode excluir a tipicidade material do fato quando a conduta, embora formalmente típica, cause lesão ínfima ao bem jurídico tutelado.","C","Princípio aplicado pelo STF e STJ em determinados crimes patrimoniais e outros de baixíssima lesividade."],
+["19","O homicídio qualificado pelo motivo torpe é crime hediondo, conforme a legislação brasileira.","C","Art. 1º, I, da Lei nº 8.072/1990 — homicídio qualificado como crime hediondo."],
+["20","A prescrição retroativa é contada da data do fato até a data do recebimento da denúncia, observada a pena concretamente aplicada na sentença.","C","Instituto da prescrição retroativa no Código Penal."],
+["21","O crime de ameaça previsto no Código Penal exige que o mal prometido seja grave, injusto, futuro e possível.","C","Requisitos do crime de ameaça (art. 147, CP)."],
+["22","A denunciação caluniosa (art. 339, CP) exige, além da imputação falsa, a ciência do agente sobre a inocência da vítima.","C","Dolo específico do crime de denunciação caluniosa."],
+["23","O crime de peculato-desvio ocorre quando o funcionário público, embora não se apropriando do bem, desvia-o em proveito próprio ou alheio.","C","Art. 312, caput, parte final, CP — modalidade de peculato."],
+["24","A concussão é crime praticado por funcionário público que exige vantagem indevida, em razão de sua função, em proveito próprio ou alheio.","C","Art. 316 do CP — concussão."],
+["25","A teoria da imputação objetiva exige, além da relação causal natural, que o agente tenha criado um risco juridicamente proibido que se realize no resultado.","C","Fundamentos da teoria da imputação objetiva (Roxin)."],
+["26","O crime de calúnia consiste em imputar falsamente a alguém fato definido como crime, enquanto a difamação consiste em imputar fato ofensivo à reputação, ainda que não seja crime.","C","Distinção entre calúnia (art. 138) e difamação (art. 139) do CP."],
+["27","A legítima defesa não se confunde com o estado de necessidade: naquela, o agente reage a uma injusta agressão; neste, enfrenta situação de perigo não necessariamente proveniente de agressão humana.","C","Distinção clássica entre legítima defesa e estado de necessidade."],
+["28","O princípio da legalidade em matéria penal veda a criação de tipos penais por meio de medida provisória.","C","O STF entende que medida provisória não pode criar tipos penais ou penas (art. 62, § 1º, I, b, CF)."],
+["29","No concurso formal imperfeito de crimes, o agente age com desígnios autônomos e a pena é calculada cumulativamente.","C","Art. 70, parágrafo único, CP — concurso formal imperfeito e cumulo de penas."],
+["30","O crime de corrupção passiva (art. 317, CP) pode se configurar mesmo que a vantagem indevida não seja efetivamente recebida pelo funcionário público, bastando a solicitação.","C","A mera solicitação da vantagem já consuma o crime de corrupção passiva."]
+]},
+
+processual_penal: { name:"Direito Processual Penal", group:"Conhecimentos Específicos", weight:6,
+  topicos:["Inquérito policial","Ação penal","Prisões cautelares","Provas no processo penal","Nulidades processuais","Recursos"],
+  link:"https://www.planalto.gov.br/ccivil_03/decreto-lei/del3689compilado.htm", linkLabel:"Código de Processo Penal (Decreto-Lei 3.689/1941)",
+  questions:[
+["1","A ação penal pública incondicionada independe de manifestação de vontade da vítima para ser proposta pelo Ministério Público.","C","Característica central da ação penal pública incondicionada."],
+["2","O habeas corpus é remédio constitucional cabível sempre que alguém sofrer ou se achar ameaçado de sofrer violência ou coação em sua liberdade de locomoção.","C","Art. 5º, LXVIII, CF."],
+["3","A busca pessoal pode ser realizada pela autoridade policial independentemente de mandado, quando houver fundada suspeita de posse de arma ou objeto ilícito.","C","Art. 244 do CPP."],
+["4","O réu preso em flagrante por crime inafiançável nunca poderá obter liberdade provisória, ainda que ausentes os requisitos da prisão preventiva.","E","A vedação de fiança não impede, por si só, a concessão de liberdade provisória sem fiança."],
+["5","A audiência de custódia deve ser realizada, em regra, em até 24 horas após a prisão em flagrante.","C","Prazo previsto em resolução do CNJ e incorporado à prática processual."],
+["6","O princípio da presunção de inocência impede que o réu seja considerado culpado antes do trânsito em julgado da sentença penal condenatória.","C","Art. 5º, LVII, CF."],
+["7","A prova obtida por meios ilícitos, em regra, deve ser desentranhada dos autos do processo penal.","C","Art. 5º, LVI, CF c/c art. 157 do CPP."],
+["8","O inquérito policial pode ser instaurado de ofício pela autoridade policial, mediante requisição do Ministério Público ou do juiz, ou mediante requerimento da vítima.","C","Hipóteses de instauração previstas no CPP."],
+["9","A citação por edital é a forma preferencial de citação no processo penal, devendo ser utilizada antes de qualquer outra modalidade.","E","A citação pessoal é a regra; a citação por edital é subsidiária, usada quando o réu não é encontrado."],
+["10","Compete ao Tribunal do Júri o julgamento dos crimes dolosos contra a vida, ressalvada a competência por prerrogativa de função prevista na própria Constituição.","C","Art. 5º, XXXVIII, CF, combinado com exceções constitucionais de foro."],
+["11","O acordo de não persecução penal é instrumento que pode ser oferecido pelo Ministério Público em determinadas hipóteses, condicionado ao cumprimento de condições pelo investigado.","C","Instituto previsto no art. 28-A do CPP."],
+["12","A prisão temporária tem prazo determinado e cabimento restrito às hipóteses expressamente previstas em lei específica.","C","Lei nº 7.960/1989 disciplina a prisão temporária."],
+["13","No processo penal, o interrogatório do acusado é meio de defesa, sendo assegurado ao réu o direito ao silêncio sem que isso possa ser interpretado em seu desfavor.","C","Direito constitucional ao silêncio (art. 5º, LXIII, CF) aplicado ao interrogatório."],
+["14","A pronúncia é decisão interlocutória mista que encerra a primeira fase do procedimento do Tribunal do Júri, remetendo o acusado a julgamento perante o júri popular.","C","Natureza jurídica da pronúncia no procedimento bifásico do Júri."],
+["15","O princípio do juiz natural veda que uma causa seja julgada por órgão jurisdicional criado especialmente para o caso, após os fatos.","C","Art. 5º, XXXVII, CF — vedação ao tribunal de exceção."],
+["16","As provas ilícitas são inadmissíveis no processo penal, sendo igualmente vedadas as provas delas derivadas (teoria dos frutos da árvore envenenada).","C","Art. 157, § 1º, CPP — teoria dos frutos da árvore envenenada."],
+["17","A ação penal privada exige a iniciativa da vítima (ou de seu representante legal) por meio de queixa-crime, não podendo o Ministério Público propô-la de ofício.","C","Distinção entre ação penal pública e privada quanto à legitimidade ativa."],
+["18","Na fase de investigação, o indiciado não tem direito ao contraditório amplo, mas tem direito à assistência de advogado e ao silêncio.","C","O inquérito policial tem natureza inquisitorial, mas garantias fundamentais são asseguradas."],
+["19","O exame de corpo de delito é indispensável nos crimes que deixam vestígios, podendo ser suprido pela confissão do acusado.","E","O art. 158 do CPP é claro: nos crimes que deixam vestígios, o exame é indispensável e não pode ser suprido pela confissão."],
+["20","A transação penal é instrumento do juizado especial criminal que permite ao MP propor pena restritiva de direitos ou multa ao autor de infração de menor potencial ofensivo.","C","Art. 76 da Lei nº 9.099/1995."],
+["21","A competência ratione loci no processo penal é fixada, em regra, pelo lugar onde a infração se consumou.","C","Art. 70, caput, CPP — competência pelo lugar da consumação da infração."],
+["22","A suspeição do juiz, quando arguida e reconhecida, acarreta a nulidade absoluta dos atos por ele praticados após o motivo da suspeição.","C","Efeito da suspeição reconhecida."],
+["23","A confissão judicial, no processo penal, é prova plena e suficiente, dispensando outros elementos probatórios para embasar condenação.","E","Confissão não tem valor absoluto e deve ser confrontada com as demais provas do processo."],
+["24","O recurso em sentido estrito é cabível, entre outras hipóteses, contra a decisão que rejeita a denúncia ou a queixa.","C","Art. 581, I, CPP — hipóteses de cabimento do RESE."],
+["25","O prazo para conclusão do inquérito policial, no caso de indiciado preso, é de 10 dias, prorrogável por igual período em casos específicos.","C","Art. 10, CPP — prazo para conclusão do inquérito com indiciado preso."],
+["26","A liberdade provisória sem fiança pode ser concedida mesmo nos crimes considerados inafiançáveis, desde que ausentes os requisitos da prisão preventiva.","C","Distinção entre inafiançabilidade e impossibilidade de liberdade provisória."],
+["27","O assistente de acusação, no processo penal, atua ao lado do Ministério Público e pode recorrer de decisões do juízo em determinadas hipóteses.","C","Arts. 268 a 273 do CPP — papel do assistente de acusação."],
+["28","A carta precatória é instrumento pelo qual um juízo deprecante solicita a outro (deprecado) a realização de atos processuais fora de sua competência territorial.","C","Instrumento clássico de cooperação entre juízos."],
+["29","A absolvição sumária pode ser proferida pelo juiz ao final da primeira fase do procedimento do Júri, nas hipóteses legais expressamente previstas no CPP.","C","Art. 415 do CPP — hipóteses de absolvição sumária."],
+["30","No processo penal, o princípio da verdade real orienta a busca de provas pelo juiz, mas encontra limites nas vedações constitucionais às provas ilícitas.","C","Temperamento do princípio da verdade real pelas garantias constitucionais."]
+]},
+
+penal_militar: { name:"Direito Penal Militar", group:"Conhecimentos Específicos", weight:5,
+  topicos:["Crimes militares em tempo de paz","Crimes militares em tempo de guerra","Excludentes de ilicitude no CPM","Deserção e insubmissão","Crimes contra a disciplina militar"],
+  link:"https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001.htm", linkLabel:"Código Penal Militar (Decreto-Lei 1.001/1969)",
+  questions:[
+["1","O Código Penal Militar prevê excludentes de ilicitude próprias, além daquelas também previstas no Código Penal comum.","C","O CPM tem sistema próprio de excludentes, com algumas figuras específicas do meio militar."],
+["2","A insubmissão é crime militar praticado por convocado que deixa de se apresentar à incorporação nas Forças Armadas ou em corporação militar.","C","Descrição típica do crime de insubmissão."],
+["3","O crime de deserção pressupõe dolo do agente, ou seja, a vontade livre e consciente de se ausentar sem autorização por prazo superior ao legal.","C","A deserção é crime doloso, exigindo consciência e vontade de ausentar-se indevidamente."],
+["4","No Código Penal Militar, o crime de abandono de posto se configura quando o militar abandona, sem ordem superior, o posto ou lugar de serviço que lhe tenha sido designado.","C","Descrição do crime de abandono de posto previsto no CPM."],
+["5","A pena de morte é admitida no direito penal militar brasileiro em qualquer tempo, inclusive em tempo de paz.","E","A pena de morte só é admitida em caso de guerra declarada, conforme a Constituição."],
+["6","Os crimes militares em tempo de guerra estão sujeitos a regramento penal mais rigoroso do que os praticados em tempo de paz.","C","O CPM prevê tratamento mais severo para crimes militares em tempo de guerra."],
+["7","O concurso de agentes é admitido no Código Penal Militar, ainda que apenas um dos agentes seja militar.","C","O CPM admite concurso de agentes civis e militares em determinadas hipóteses."],
+["8","A violência contra superior é crime militar que pressupõe relação de subordinação hierárquica entre autor e vítima.","C","Crime tipicamente militar que decorre da estrutura hierárquica."],
+["9","No Código Penal Militar, não existe a figura da tentativa, sendo todos os crimes militares punidos apenas na forma consumada.","E","O CPM também prevê e pune a tentativa, de forma semelhante ao Código Penal comum."],
+["10","O crime de dormir em serviço configura-se quando sentinela, vigia ou outro militar em serviço dorme, ainda que momentaneamente, quando não deveria fazê-lo.","C","Descrição típica do crime militar de dormir em serviço."],
+["11","A reabilitação militar é instituto que visa restabelecer, em certas condições, direitos atingidos por condenação penal militar.","C","Instituto análogo à reabilitação prevista no direito penal comum."],
+["12","A pena de morte no Código Penal Militar, quando cabível, deve ser executada por meio de fuzilamento, conforme previsão legal.","C","Forma de execução prevista expressamente no CPM."],
+["13","O crime militar de motim pressupõe atuação coletiva de militares que se recusam a obedecer ordens ou praticam atos de violência contra a hierarquia.","C","Descrição do crime de motim no CPM."],
+["14","O crime de lesão corporal praticado por militar em serviço contra outro militar é considerado crime militar, sujeito à Justiça Militar.","C","Critério ratione personae e ratione loci para configuração de crime militar."],
+["15","O CPM admite a analogia in malam partem para criar ou agravar penas de crimes militares.","E","O princípio da legalidade penal veda a analogia in malam partem também no direito penal militar."],
+["16","O crime de recusa de obediência configura-se quando o militar recusa, retarda ou deixa de cumprir ordem de autoridade competente, sem motivo justificado.","C","Descrição do crime de recusa de obediência no CPM."],
+["17","O CPM prevê circunstâncias agravantes e atenuantes próprias, além de causas de aumento e diminuição de pena específicas para o âmbito militar.","C","O CPM tem sistema próprio de dosimetria da pena, com circunstâncias específicas do meio militar."],
+["18","A violência contra inferior é crime militar que pode ser cometido tanto por oficiais quanto por praças que exerçam autoridade sobre militares de graduação inferior.","C","Estrutura hierárquica militar e configuração do crime de violência contra inferior."],
+["19","O crime de abandono de posto tem consumação instantânea, desde o momento em que o militar deixa o posto designado, independentemente do tempo de ausência.","E","O abandono de posto pressupõe certo lapso temporal de ausência injustificada do posto."],
+["20","No CPM, o furto praticado em lugar sujeito à administração militar é crime militar, ainda que praticado por civil.","C","Critério ratione loci: local sujeito à administração militar pode configurar crime militar."],
+["21","A incomunicabilidade do preso militar pode ser decretada pelo encarregado do inquérito, mas não pode ultrapassar o prazo fixado na legislação processual penal militar.","C","Regra aplicada ao IPM com limites temporais."],
+["22","O crime de espionagem praticado contra o Brasil, quando cometido por militar, é da competência da Justiça Militar da União.","C","Critério de competência da Justiça Militar da União."],
+["23","Os crimes militares em tempo de guerra são, em regra, punidos com penas mais severas do que os mesmos crimes praticados em tempo de paz.","C","O CPM prevê agravamento das penas em tempo de guerra."],
+["24","O CPM não prevê o instituto da suspensão condicional da pena (sursis) para os crimes militares.","E","O CPM prevê o sursis (suspensão condicional da pena) em seu art. 84."],
+["25","O crime de deserção se consuma quando o militar ultrapassa o prazo legal de ausência sem autorização, configurando crime instantâneo de efeitos permanentes.","C","Natureza do crime de deserção e seu momento consumativo."],
+["26","A impunidade por deserção pode ser afastada pela apresentação voluntária ou captura do desertor, hipóteses que permitem o prosseguimento do processo.","C","O processo por deserção segue mesmo após a captura ou apresentação."],
+["27","No CPM, o estado de necessidade exculpante pode afastar a culpabilidade quando o sacrifício do bem era inevitável e o agente não era razoavelmente exigível que agisse de modo diverso.","C","Distinção entre estado de necessidade justificante e exculpante no CPM."],
+["28","A tentativa, no CPM, é punida com a pena correspondente ao crime consumado, sem qualquer redução.","E","A tentativa no CPM, assim como no CP comum, permite redução da pena (art. 30, CPM)."],
+["29","O crime de desobediência a ordem de superior é diferente do crime de recusa de obediência apenas quanto ao elemento subjetivo do tipo.","E","As figuras são distintas em seus elementos objetivos e subjetivos — não apenas no elemento subjetivo."],
+["30","O CPM prevê a possibilidade de aplicação do regime disciplinar diferenciado como pena acessória em crimes militares graves.","E","Regime disciplinar diferenciado é instituto do direito penal comum (LEP); o CPM prevê penas acessórias militares próprias, como a perda de posto e a indignidade para o oficialato."]
+]},
+
+processual_penal_militar: { name:"Direito Processual Penal Militar", group:"Conhecimentos Específicos", weight:4,
+  topicos:["Inquérito Policial Militar (IPM)","Prisão em flagrante militar","Conselhos de Justiça (Especial e Permanente)","Recursos no processo penal militar"],
+  link:"https://www.planalto.gov.br/ccivil_03/decreto-lei/del1002.htm", linkLabel:"Código de Processo Penal Militar (Decreto-Lei 1.002/1969)",
+  questions:[
+["1","O IPM deve ser concluído dentro de prazo legal, prorrogável nas hipóteses previstas em lei, sob pena de responsabilidade do encarregado.","C","Regra geral aplicável ao inquérito policial militar."],
+["2","A denúncia, no processo penal militar, é oferecida pelo Ministério Público, assim como ocorre no processo penal comum.","C","O Ministério Público (militar, no caso da União, ou comum, conforme o ente) é o titular da ação penal militar pública."],
+["3","O Conselho de Justiça, no âmbito da Justiça Militar, pode ser Especial (para julgamento de oficiais) ou Permanente (para julgamento de praças).","C","Classificação padrão dos Conselhos de Justiça na Justiça Militar."],
+["4","No processo penal militar, é vedado qualquer tipo de prisão cautelar antes do trânsito em julgado da sentença condenatória.","E","O CPPM admite prisões cautelares, como a prisão em flagrante e a prisão preventiva, no âmbito militar."],
+["5","A deserção, uma vez capturado ou apresentado o desertor, dá ensejo à instauração de processo, sujeito a rito próprio previsto no CPPM.","C","Rito específico previsto para os crimes de deserção."],
+["6","Compete à autoridade militar a quem o preso estiver imediatamente subordinado zelar pela regularidade da prisão em flagrante militar.","C","Regra de responsabilidade sobre a regularidade da prisão em flagrante militar."],
+["7","A citação do acusado no processo penal militar não admite, em nenhuma hipótese, a modalidade por edital.","E","O CPPM também admite a citação por edital em hipóteses específicas, de forma similar ao processo comum."],
+["8","O recurso de apelação é cabível contra decisões da Justiça Militar, observado o rito processual próprio previsto no CPPM.","C","A apelação é o principal recurso previsto no processo penal militar."],
+["9","O relaxamento da prisão ilegal também é aplicável no âmbito da Justiça Militar, por força dos princípios constitucionais do processo.","C","Garantias constitucionais do processo penal se estendem ao processo penal militar."],
+["10","A Justiça Militar da União julga exclusivamente militares das Forças Armadas, nunca sendo competente para julgar civis.","E","Há hipóteses legais em que civis também podem ser julgados pela Justiça Militar da União."],
+["11","O flagrante delito militar deve ser comunicado à autoridade competente, observando prazo semelhante ao previsto no processo penal comum.","C","Analogia com o regramento do flagrante no processo penal comum."],
+["12","O CPPM prevê a figura do assistente de acusação, de forma similar à existente no processo penal comum.","C","Instituto processual análogo previsto no CPPM."],
+["13","O Inquérito Policial Militar (IPM) é procedimento administrativo de natureza inquisitorial, conduzido por oficial designado como encarregado.","C","Natureza e condução do IPM conforme o CPPM."],
+["14","A Justiça Militar Estadual julga os militares dos Estados, incluindo policiais militares e bombeiros militares.","C","Competência da Justiça Militar Estadual nos termos do art. 125, § 4º, CF."],
+["15","No CPPM, a confissão espontânea do acusado é circunstância que pode atenuar a pena, mas não dispensa outros elementos probatórios para embasar condenação.","C","Mesmo no processo penal militar, a confissão não tem valor absoluto."],
+["16","A prisão preventiva no processo penal militar pode ser decretada pelo juiz auditor nos casos previstos no CPPM.","C","Instrumento cautelar previsto no CPPM, análogo ao CPP."],
+["17","O Conselho Especial de Justiça é competente para julgar os oficiais, sendo composto por um juiz auditor e quatro oficiais militares, em regra.","C","Composição e competência do Conselho Especial de Justiça."],
+["18","O Conselho Permanente de Justiça é competente para julgar as praças, sendo presidido pelo juiz auditor.","C","Competência e composição do Conselho Permanente de Justiça."],
+["19","A apelação no processo penal militar deve ser interposta no prazo de 5 dias, contados da publicação ou intimação da sentença.","C","Prazo recursal previsto no CPPM para a apelação."],
+["20","O princípio da identidade física do juiz, pelo qual o juiz que presidiu a instrução deve proferir a sentença, não se aplica ao processo penal militar.","E","O CPPM também contempla o princípio da identidade física do juiz, embora com regras próprias."],
+["21","No processo penal militar, o réu tem direito à defesa técnica por advogado ou defensor dativo, sendo nulo o processo em que não houver defesa.","C","Garantia constitucional do contraditório e da ampla defesa aplicável ao processo penal militar."],
+["22","O Ministério Público Militar tem legitimidade exclusiva para oferecimento de denúncia nos crimes militares de competência da Justiça Militar da União.","C","Titularidade da ação penal pública militar pela Justiça Militar da União."],
+["23","A extinção da punibilidade pela morte do agente, pela prescrição ou por graça aplica-se também ao processo penal militar.","C","Causas de extinção da punibilidade presentes no CPM e aplicáveis ao processo correspondente."],
+["24","No IPM, o encarregado tem poderes semelhantes aos do delegado de polícia no inquérito civil, podendo requisitar documentos, ouvir testemunhas e indiciados.","C","Poderes do encarregado do IPM previstos no CPPM."],
+["25","A absolvição por insuficiência de provas no processo penal militar não impede nova ação penal pelo mesmo fato se surgirem novas provas.","E","A coisa julgada material impede nova ação penal pelo mesmo fato, independentemente de surgirem novas provas — princípio ne bis in idem."],
+["26","O recurso de embargos de declaração é cabível no processo penal militar para sanar omissão, contradição ou obscuridade na sentença.","C","Instituto recursal aplicável no processo penal militar."],
+["27","A Justiça Militar da União é competente para processar e julgar os crimes militares definidos em lei, praticados por militares das Forças Armadas.","C","Art. 124 da Constituição Federal."],
+["28","No CPPM, o prazo de prisão do indiciado no IPM é mais dilatado do que o previsto no CPP comum, dada a natureza especial do processo militar.","C","O CPPM prevê prazos específicos, em geral mais extensos do que os do CPP."],
+["29","A nulidade absoluta no processo penal militar pode ser reconhecida a qualquer tempo, enquanto a nulidade relativa deve ser arguida na oportunidade processual adequada.","C","Distinção entre nulidade absoluta e relativa, aplicável ao processo penal militar."],
+["30","A revisão criminal, no âmbito da Justiça Militar, pode ser requerida pelo próprio condenado ou por seus familiares após sua morte, nas hipóteses legais.","C","Instituto da revisão criminal aplicável ao processo penal militar, para correção de injustiças."]
+]},
+
+criminologia: { name:"Criminologia", group:"Conhecimentos Específicos", weight:3,
+  topicos:["Escolas criminológicas (Clássica, Positiva, Crítica)","Teorias da anomia e da associação diferencial","Vitimologia e cifra negra da criminalidade","Prevenção situacional e policiamento orientado a problemas"],
+  link:"https://www.gov.br/mj/pt-br", linkLabel:"Ministério da Justiça e Segurança Pública",
+  questions:[
+["1","A Escola Clássica de Criminologia, influenciada pelo Iluminismo, defendia o livre-arbítrio como fundamento da responsabilidade penal.","C","Marco teórico da Escola Clássica, associada a Beccaria."],
+["2","A criminologia ambiental estuda a relação entre o espaço físico, o desenho urbano e a ocorrência de crimes.","C","Definição central da criminologia ambiental."],
+["3","O labeling approach (teoria da rotulação) sustenta que o desvio é, em parte, resultado da reação social e da rotulação de determinados indivíduos como criminosos.","C","Núcleo teórico do labeling approach (Becker e outros)."],
+["4","Segundo a criminologia, a pena tem função exclusivamente retributiva, sendo irrelevantes finalidades preventivas.","E","A criminologia moderna reconhece funções preventivas (geral e especial) além da retribuição."],
+["5","A prevenção primária, no âmbito da segurança pública, atua sobre as causas estruturais da criminalidade, antes que o delito ocorra.","C","Classificação clássica de níveis de prevenção (primária, secundária, terciária)."],
+["6","A cifra negra da criminalidade refere-se ao conjunto de crimes que ocorrem, mas não chegam ao conhecimento oficial das autoridades.","C","Conceito consolidado na criminologia e na vitimologia."],
+["7","A vitimologia moderna considera irrelevante o estudo do comportamento da vítima para fins de prevenção e política criminal.","E","A vitimologia moderna estuda justamente o papel da vítima para fins preventivos e de política criminal."],
+["8","A teoria da anomia, de Émile Durkheim e posteriormente desenvolvida por Robert Merton, associa o crime à ausência ou enfraquecimento de normas sociais.","C","Base teórica da teoria da anomia."],
+["9","O policiamento orientado para o problema (POP) busca identificar padrões recorrentes de criminalidade para propor soluções específicas, além da resposta reativa tradicional.","C","Definição do modelo de policiamento orientado a problemas (Goldstein)."],
+["10","A criminologia positivista biológica considera fatores exclusivamente sociais na explicação do crime, rejeitando qualquer influência biológica.","E","É o oposto: a Escola Positiva biológica enfatiza fatores biológicos e antropológicos, como em Lombroso."],
+["11","O conceito de \"hot spots\" refere-se a áreas geográficas com concentração desproporcional de ocorrências criminais.","C","Conceito amplamente utilizado em análise criminal e policiamento baseado em evidências."],
+["12","A pena, sob a ótica da prevenção especial positiva, tem como finalidade ressocializar o condenado.","C","Função da prevenção especial positiva na teoria da pena."],
+["13","A Escola Positiva da Criminologia, representada por Cesare Lombroso, defendia a existência de um \"criminoso nato\", identificável por características físicas e anatômicas.","C","Tese central do positivismo criminológico lombrosiano."],
+["14","A teoria do controle social sustenta que os laços de vínculo do indivíduo com a sociedade (família, escola, trabalho) atuam como fatores de contenção da conduta criminosa.","C","Base da teoria do controle social (Travis Hirschi)."],
+["15","A cifra dourada da criminalidade refere-se à corrupção e aos crimes praticados por agentes do sistema de controle penal, como policiais e juízes.","E","A cifra dourada refere-se aos crimes do colarinho branco e da criminalidade de poderosos; a cifra negra é a dos crimes não registrados."],
+["16","A teoria da associação diferencial, de Edwin Sutherland, sustenta que o comportamento criminoso é aprendido por meio de interações com grupos que valorizam a conduta delitiva.","C","Base teórica da teoria da associação diferencial de Sutherland."],
+["17","O policiamento orientado para problemas (POP) busca identificar causas subjacentes de padrões criminais recorrentes para propor soluções duradouras.","C","Conceito de policiamento orientado a problemas, desenvolvido por Herman Goldstein."],
+["18","A criminologia crítica ou radical questiona o sistema de justiça criminal como instrumento de controle das classes dominantes sobre as classes dominadas.","C","Perspectiva da criminologia crítica (Baratta e outros)."],
+["19","A prevenção terciária em criminologia atua sobre indivíduos já condenados, buscando evitar a reincidência por meio da ressocialização.","C","Classificação dos níveis de prevenção: primária (causas), secundária (grupos de risco), terciária (pós-condenação)."],
+["20","A vitimização secundária refere-se ao sofrimento adicional causado à vítima pelo próprio sistema de justiça criminal durante o processo de apuração do crime.","C","Conceito de vitimização secundária na vitimologia."],
+["21","A teoria das janelas quebradas (broken windows) propõe que a desordem urbana e a falta de manutenção do espaço público contribuem para o aumento da criminalidade.","C","Teoria de Wilson e Kelling sobre a relação entre desordem e criminalidade."],
+["22","O populismo penal refere-se à tendência de gestores e legisladores de adotar políticas criminais severas visando aprovação popular, independentemente de sua eficácia real.","C","Fenômeno documentado na criminologia e na política criminal contemporâneas."],
+["23","Segundo a teoria da rotulação (labeling approach), o desvio primário é aquele que decorre da reação social ao comportamento do indivíduo, levando à construção de uma identidade criminosa.","E","É o desvio secundário que resulta da reação social e da identidade estigmatizada; o desvio primário é a conduta inicial sem internalização da identidade desviante."],
+["24","A reincidência criminal é considerada, na criminologia, indicador de falha na ressocialização e é utilizada para avaliar a efetividade do sistema penitenciário.","C","Uso da reincidência como indicador na pesquisa criminológica e na avaliação de políticas penitenciárias."],
+["25","A criminologia ambiental estuda a relação entre características físicas do espaço urbano e a ocorrência de crimes, propondo intervenções preventivas no ambiente.","C","Base da prevenção situacional e da criminologia ambiental."],
+["26","A prevenção situacional busca reduzir oportunidades para a prática de crimes, tornando-os mais arriscados, difíceis ou menos compensadores para o potencial infrator.","C","Princípio central da prevenção situacional (Clarke e Cornish)."],
+["27","A teoria da tensão (strain theory) de Merton sustenta que o crime resulta da discrepância entre as metas culturais socialmente valorizadas e os meios legítimos disponíveis para alcançá-las.","C","Base da teoria da anomia/tensão de Robert K. Merton."],
+["28","O conceito de criminalidade de colarinho branco (white-collar crime), cunhado por Sutherland, refere-se a crimes praticados por pessoas de status social elevado no exercício de suas profissões.","C","Definição de Sutherland para criminalidade do colarinho branco."],
+["29","A análise criminal é disciplina que utiliza métodos estatísticos e geográficos para identificar padrões de criminalidade e apoiar decisões de policiamento.","C","Definição e função da análise criminal aplicada."],
+["30","Segundo a criminologia, o controle formal da criminalidade abrange exclusivamente o sistema de justiça penal (polícia, Ministério Público, judiciário e prisão), enquanto o controle informal inclui família, escola e religião.","C","Distinção clássica entre controle social formal e informal na criminologia."]
+]}
+
+};
+
+var SUBJECT_KEYS = Object.keys(SUBJECTS);
+var GOAL_PER_SUBJECT = 70;
+
+/* ======================================================================
+   NAV SCROLL
+   ====================================================================== */
+document.querySelectorAll('[data-goto]').forEach(function(link){
+  link.addEventListener('click', function(e){
+    e.preventDefault();
+    var target = document.getElementById(link.dataset.goto);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+var totalQ = SUBJECT_KEYS.reduce(function(sum,k){ return sum + SUBJECTS[k].questions.length; }, 0);
+document.getElementById('hero-total-q').textContent = totalQ;
+
+/* ======================================================================
+   ACCORDION BUILDER
+   ====================================================================== */
+function buildAccordion(containerId, items){
+  var container = document.getElementById(containerId);
+  items.forEach(function(item){
+    var wrap = document.createElement('div');
+    wrap.className = 'accordion-item';
+    var head = document.createElement('button');
+    head.className = 'accordion-head';
+    head.type = 'button';
+    head.innerHTML = '<span>' + item.title + '</span><span class="arrow">▾</span>';
+    var body = document.createElement('div');
+    body.className = 'accordion-body';
+    var inner = document.createElement('div');
+    inner.className = 'accordion-body-inner';
+    inner.innerHTML = item.text + (item.example ? '<div class="ex">Exemplo: ' + item.example + '</div>' : '');
+    body.appendChild(inner);
+    head.addEventListener('click', function(){
+      var isOpen = wrap.classList.contains('open');
+      wrap.classList.toggle('open');
+      body.style.maxHeight = isOpen ? '0px' : (inner.scrollHeight + 20) + 'px';
+    });
+    wrap.appendChild(head); wrap.appendChild(body);
+    container.appendChild(wrap);
+  });
+}
+
+buildAccordion('acc-pontuacao', [
+  { title: '1. Só marque com convicção real', text: 'Como o erro custa pontos, marcar "no chute" tende a ser matematicamente ruim se sua chance de acerto for próxima de 50%. Reserve o chute para quando você conseguir eliminar boa parte da dúvida.' },
+  { title: '2. Branco não é neutro de verdade', text: 'Deixar muitos itens em branco reduz seu teto de nota. Se a prova tem 120 itens e você deixa 20 em branco, sua nota máxima possível já cai para 100 — mesmo acertando tudo o resto.' },
+  { title: '3. Equilíbrio entre matérias importa', text: 'Costuma haver pontuação mínima geral (e às vezes por bloco de disciplinas), mas não por matéria individual em muitos editais. Isso permite compensar uma disciplina mais fraca com outra mais forte — mas não permite abandonar completamente nenhuma área. Confira sempre a regra específica do seu edital.' }
+]);
+
+buildAccordion('acc-pegadinhas', [
+  { title: '🎯 Palavras absolutas', text: 'Termos como "sempre", "nunca", "exclusivamente", "apenas", "somente", "unicamente", "toda", "nenhum". Quando a regra jurídica tem exceção e o item afirma algo absoluto, geralmente está errado.', example: '"O direito à vida é absoluto e não comporta exceções" — falso, há exceção constitucional em caso de guerra declarada.' },
+  { title: '🔄 Inversão de conceitos', text: 'A banca troca dois institutos parecidos (vinculado por discricionário, nulo por anulável, dolo por culpa) para testar se você distingue os conceitos de verdade.', example: '"Os atos vinculados admitem juízo de conveniência e oportunidade" — isso descreve os atos discricionários.' },
+  { title: '🧩 Regra geral apresentada como absoluta', text: 'O item descreve corretamente a regra geral, mas nega a existência de exceções conhecidas.', example: '"A prisão de qualquer pessoa depende sempre de ordem judicial" — ignora a exceção do flagrante delito.' },
+  { title: '➕➖ Mistura de verdadeiro com falso', text: 'Uma frase longa traz várias informações corretas e um único detalhe errado no meio — um número, uma data, um prazo.', example: 'Cita corretamente o art. 306 do CPP mas troca o prazo de 24h por 48h.' },
+  { title: '🔁 Causa e efeito invertidos', text: 'A banca troca a ordem lógica de causa e consequência, fazendo parecer coerente, mas invertendo o sentido real.', example: '"A reincidência é causa que exclui a culpabilidade" — na verdade é agravante, não excludente.' },
+  { title: '🧠 Termo técnico "quase certo"', text: 'Substituição de um termo técnico por outro parecido mas juridicamente diferente.', example: '"Configura peculato a exigência de vantagem indevida" — essa é a descrição de concussão.' },
+  { title: '📏 Extrapolação do enunciado', text: 'O item avança além do que foi afirmado, tirando uma conclusão que não decorre necessariamente da lei ou do texto citado.', example: 'A partir de regra sobre servidores civis, conclui algo específico sobre militares sem base legal.' }
+]);
+
+/* ======================================================================
+   DICTIONARY
+   ====================================================================== */
+var DICT = [
+  { w: "Em regra", cat: "Conectivos", d: "Indica a regra geral, o que normalmente acontece — mas admite exceções." },
+  { w: "Salvo / Ressalvado", cat: "Conectivos", d: "Sinaliza uma exceção à regra geral enunciada." },
+  { w: "Tão somente / Unicamente / Exclusivamente", cat: "Conectivos", d: "Fecham totalmente a frase, sem espaço para exceções." },
+  { w: "Ainda que / Conquanto / Posto que", cat: "Conectivos", d: "Valor concessivo, equivalem a \"mesmo que\" ou \"embora\"." },
+  { w: "Desde que / Contanto que", cat: "Conectivos", d: "Indicam condição necessária para que algo ocorra." },
+  { w: "Não obstante", cat: "Conectivos", d: "Equivale a \"apesar de\"; valor concessivo." },
+  { w: "Por conseguinte", cat: "Conectivos", d: "Indica consequência lógica direta do que foi dito antes." },
+  { w: "Prescinde de", cat: "Conectivos", d: "Significa \"dispensa\", \"não precisa de\" — cuidado, é o oposto de \"precisa\"." },
+  { w: "Imprescindível", cat: "Conectivos", d: "Indispensável, essencial, que não pode faltar." },
+  { w: "Mister", cat: "Conectivos", d: "Necessário. \"É mister que\" equivale a \"é necessário que\"." },
+  { w: "Taxativo", cat: "Jurídico", d: "Lista fechada, exaustiva — numerus clausus." },
+  { w: "Exemplificativo", cat: "Jurídico", d: "Lista aberta, meramente ilustrativa — numerus apertus." },
+  { w: "Cogente", cat: "Jurídico", d: "Norma de observância obrigatória." },
+  { w: "Facultativo", cat: "Jurídico", d: "Opcional; depende da vontade do interessado." },
+  { w: "Precário", cat: "Jurídico", d: "Situação instável, sem garantia de permanência." },
+  { w: "Consectário", cat: "Jurídico", d: "Consequência lógica e necessária de algo." },
+  { w: "Peremptório", cat: "Jurídico", d: "Decisivo, que não admite contestação ou prorrogação." },
+  { w: "Dirimir", cat: "Jurídico", d: "Resolver, sanar uma dúvida ou conflito." },
+  { w: "Elidir", cat: "Jurídico", d: "Eliminar, afastar, excluir." },
+  { w: "Ínsito", cat: "Jurídico", d: "Inerente, próprio de algo por natureza." },
+  { w: "Sub judice", cat: "Latim", d: "Assunto ainda sob apreciação do Judiciário, sem decisão final." },
+  { w: "Data venia", cat: "Latim", d: "\"Com a devida licença\" — usado para discordar respeitosamente." },
+  { w: "Mutatis mutandis", cat: "Latim", d: "\"Mudando o que tem que ser mudado\" — aplicação por analogia." },
+  { w: "Prima facie", cat: "Latim", d: "\"À primeira vista\", numa análise inicial e superficial." },
+  { w: "Ad hoc", cat: "Latim", d: "Feito ou designado especificamente para uma finalidade determinada." },
+  { w: "Erga omnes", cat: "Latim", d: "Efeito que vale para todos, não só para as partes." },
+  { w: "Inter partes", cat: "Latim", d: "Efeito que vale apenas entre as partes envolvidas." },
+  { w: "Ex tunc", cat: "Latim", d: "Efeito retroativo, que retroage à origem do ato." },
+  { w: "Ex nunc", cat: "Latim", d: "Efeito que vale a partir de agora, sem retroagir." },
+  { w: "In dubio pro reo", cat: "Latim", d: "\"Na dúvida, decide-se a favor do réu.\"" },
+  { w: "Numerus clausus", cat: "Latim", d: "Número fechado; lista taxativa." },
+  { w: "Numerus apertus", cat: "Latim", d: "Número aberto; lista exemplificativa." },
+  { w: "Hialino", cat: "Vocabulário culto", d: "Claro, evidente, transparente." },
+  { w: "Inconcusso", cat: "Vocabulário culto", d: "Incontestável, indubitável." },
+  { w: "Inconteste", cat: "Vocabulário culto", d: "Que não se contesta; indiscutível." },
+  { w: "Olvidar", cat: "Vocabulário culto", d: "Esquecer, deixar de lembrar." },
+  { w: "Azo", cat: "Vocabulário culto", d: "Ocasião, ensejo. \"Dar azo a\" = dar motivo para algo." },
+  { w: "Encetar", cat: "Vocabulário culto", d: "Iniciar, começar algo." },
+  { w: "Diuturnamente", cat: "Vocabulário culto", d: "De modo contínuo, todos os dias." },
+  { w: "Lindeiro", cat: "Vocabulário culto", d: "Que faz fronteira com algo; vizinho, contíguo." },
+  { w: "Profícuo", cat: "Vocabulário culto", d: "Proveitoso, vantajoso." },
+  { w: "Elastecer", cat: "Vocabulário culto", d: "Alargar, estender, tornar mais amplo." },
+  { w: "Cognominado", cat: "Vocabulário culto", d: "Apelidado, também conhecido por outro nome." },
+  { w: "Verossímil", cat: "Vocabulário culto", d: "Que parece verdadeiro, plausível." },
+  { w: "Exegese", cat: "Vocabulário culto", d: "Interpretação de um texto legal ou literário." },
+  { w: "Hodierno", cat: "Vocabulário culto", d: "Atual, relativo aos dias de hoje." },
+  { w: "Diáfano", cat: "Vocabulário culto", d: "Transparente; no sentido figurado, evidente." },
+  { w: "Iterativo / Reiterado", cat: "Vocabulário culto", d: "Que se repete diversas vezes." },
+  { w: "Ilibado", cat: "Vocabulário culto", d: "Íntegro, sem mácula, de reputação intocável." },
+  { w: "Concomitante", cat: "Vocabulário culto", d: "Que ocorre ao mesmo tempo que outra coisa; simultâneo." }
+];
+
+var CATS = ["Todos"].concat(Array.from(new Set(DICT.map(function(d){ return d.cat; }))));
+var activeCat = "Todos";
+var catFiltersEl = document.getElementById('cat-filters');
+CATS.forEach(function(cat){
+  var chip = document.createElement('button');
+  chip.className = 'cat-chip' + (cat === 'Todos' ? ' active' : '');
+  chip.textContent = cat;
+  chip.addEventListener('click', function(){
+    activeCat = cat;
+    document.querySelectorAll('.cat-chip').forEach(function(c){ c.classList.remove('active'); });
+    chip.classList.add('active');
+    renderDict();
+  });
+  catFiltersEl.appendChild(chip);
+});
+function renderDict(){
+  var query = document.getElementById('dict-search').value.trim().toLowerCase();
+  var listEl = document.getElementById('dict-list');
+  var noResults = document.getElementById('no-results');
+  listEl.innerHTML = '';
+  var filtered = DICT.filter(function(item){
+    var matchesCat = activeCat === 'Todos' || item.cat === activeCat;
+    var matchesQuery = !query || item.w.toLowerCase().includes(query) || item.d.toLowerCase().includes(query);
+    return matchesCat && matchesQuery;
+  });
+  document.getElementById('dict-count').textContent = filtered.length + ' termo(s) encontrado(s)';
+  noResults.style.display = filtered.length === 0 ? 'block' : 'none';
+  filtered.forEach(function(item){
+    var card = document.createElement('div');
+    card.className = 'term-card';
+    card.innerHTML = '<span class="word">' + item.w + '</span><span class="cat-tag">' + item.cat + '</span><div class="def">' + item.d + '</div>';
+    listEl.appendChild(card);
+  });
+}
+document.getElementById('dict-search').addEventListener('input', renderDict);
+renderDict();
+
+/* ======================================================================
+   CHECKLIST + DICA DO DIA
+   ====================================================================== */
+var CHECKLIST = [
+  "Li o item inteiro, do início ao fim, sem parar na primeira impressão?",
+  "Identifiquei palavras absolutas (sempre, nunca, apenas, exclusivamente)?",
+  "Os conceitos jurídicos citados batem com a definição correta (não estão trocados)?",
+  "Números, prazos e datas mencionados estão exatos?",
+  "A conclusão do item realmente decorre do que foi afirmado antes?",
+  "Existe alguma exceção conhecida que o item ignorou?",
+  "Tenho segurança real para marcar, ou estaria arriscando (chutando)?"
+];
+var checkState = {};
+var checkListEl = document.getElementById('check-list');
+CHECKLIST.forEach(function(text, idx){
+  var item = document.createElement('div');
+  item.className = 'check-item';
+  item.innerHTML = '<span class="box">✓</span><span class="txt">' + text + '</span>';
+  item.addEventListener('click', function(){
+    checkState[idx] = !checkState[idx];
+    item.classList.toggle('checked', checkState[idx]);
+    updateCheckProgress();
+  });
+  checkListEl.appendChild(item);
+});
+function updateCheckProgress(){
+  var total = CHECKLIST.length;
+  var done = Object.values(checkState).filter(Boolean).length;
+  document.getElementById('check-progress').textContent = done + ' de ' + total + ' verificados';
+}
+updateCheckProgress();
+
+var TIPS = [
+  "Se você não consegue apontar exatamente o que está errado no item, desconfie da sua certeza — releia com calma antes de marcar.",
+  "Palavras como \"sempre\" e \"nunca\" pedem desconfiança extra: procure mentalmente por uma exceção antes de marcar Certo.",
+  "Itens muito longos costumam esconder o erro no meio da frase, não no início nem no fim.",
+  "Treine identificar se a lista mencionada no item é taxativa ou exemplificativa — isso muda tudo.",
+  "Não é porque o começo do item está certo que o final também está — leia até o ponto final.",
+  "Se o item troca um conceito por outro parecido, o erro geralmente está num único termo técnico.",
+  "Estude o vocabulário culto da banca: entender a palavra evita interpretar errado o item inteiro.",
+  "Desconfie de itens que generalizam uma regra sem qualquer ressalva — praticamente toda regra jurídica tem exceção.",
+  "Antes de marcar Errado, tente reescrever o item na sua cabeça de forma correta — se a mudança for pequena, o erro é sutil.",
+  "Gerencie o tempo: itens muito difíceis podem ser deixados para o final da prova, sem gastar energia emocional cedo demais."
+];
+document.getElementById('tip-btn').addEventListener('click', function(){
+  var tip = TIPS[Math.floor(Math.random() * TIPS.length)];
+  document.getElementById('tip-text').textContent = tip;
+});
+
+/* ======================================================================
+   MODE TOGGLE (simulado x praticar por matéria)
+   ====================================================================== */
+document.getElementById('mode-btn-simulado').addEventListener('click', function(){
+  this.classList.add('active');
+  document.getElementById('mode-btn-materia').classList.remove('active');
+  document.getElementById('panel-simulado').classList.add('active');
+  document.getElementById('panel-materia').classList.remove('active');
+});
+document.getElementById('mode-btn-materia').addEventListener('click', function(){
+  this.classList.add('active');
+  document.getElementById('mode-btn-simulado').classList.remove('active');
+  document.getElementById('panel-materia').classList.add('active');
+  document.getElementById('panel-simulado').classList.remove('active');
+});
+
+/* ======================================================================
+   SIMULADO BUILDER
+   ====================================================================== */
+var selectedSubjects = {};
+SUBJECT_KEYS.forEach(function(k){ selectedSubjects[k] = true; });
+
+function renderSubjSelectGrid(){
+  var grid = document.getElementById('subj-select-grid');
+  grid.innerHTML = '';
+  SUBJECT_KEYS.forEach(function(key){
+    var subj = SUBJECTS[key];
+    var chip = document.createElement('div');
+    chip.className = 'subj-select-chip' + (selectedSubjects[key] ? ' active' : '');
+    chip.innerHTML = subj.name + '<span class="cnt">' + subj.questions.length + ' itens</span>';
+    chip.addEventListener('click', function(){
+      selectedSubjects[key] = !selectedSubjects[key];
+      chip.classList.toggle('active', selectedSubjects[key]);
+      updateQtyNote();
+    });
+    grid.appendChild(chip);
+  });
+  updateQtyNote();
+}
+renderSubjSelectGrid();
+
+document.getElementById('select-all-btn').addEventListener('click', function(){
+  SUBJECT_KEYS.forEach(function(k){ selectedSubjects[k] = true; });
+  renderSubjSelectGrid();
+});
+document.getElementById('select-none-btn').addEventListener('click', function(){
+  SUBJECT_KEYS.forEach(function(k){ selectedSubjects[k] = false; });
+  renderSubjSelectGrid();
+});
+
+function getSelectedPoolSize(){
+  return SUBJECT_KEYS.filter(function(k){ return selectedSubjects[k]; })
+    .reduce(function(sum,k){ return sum + SUBJECTS[k].questions.length; }, 0);
+}
+function updateQtyNote(){
+  var chosen = SUBJECT_KEYS.filter(function(k){ return selectedSubjects[k]; });
+  var total = getSelectedPoolSize();
+  var note = document.getElementById('qty-note');
+  var qtyInput = document.getElementById('quiz-qty-input');
+  if (chosen.length === 0) {
+    note.textContent = 'Selecione ao menos uma matéria.';
+  } else {
+    note.textContent = chosen.length + ' matéria(s) selecionada(s) — ' + total + ' questões disponíveis no total.';
+  }
+  qtyInput.max = total;
+}
+
+function shuffleArray(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i+1));
+    var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+  }
+  return a;
+}
+
+document.getElementById('build-quiz-btn').addEventListener('click', function(){
+  var chosen = SUBJECT_KEYS.filter(function(k){ return selectedSubjects[k]; });
+  if (chosen.length === 0) { alert('Selecione ao menos uma matéria para gerar o simulado.'); return; }
+
+  var pool = [];
+  chosen.forEach(function(key){
+    SUBJECTS[key].questions.forEach(function(q){
+      pool.push({ uid: key + '-' + q[0], subjectKey: key, subjectName: SUBJECTS[key].name, text: q[1], correct: q[2], comment: q[3] });
+    });
+  });
+
+  pool = shuffleArray(pool);
+
+  var qtyRaw = document.getElementById('quiz-qty-input').value;
+  var qty = qtyRaw ? parseInt(qtyRaw) : pool.length;
+  if (qty > pool.length) qty = pool.length;
+  if (qty < 1) qty = pool.length;
+  pool = pool.slice(0, qty);
+
+  var title = chosen.length === SUBJECT_KEYS.length
+    ? 'Simulado geral · ' + pool.length + ' questões'
+    : 'Simulado personalizado · ' + chosen.length + ' matéria(s) · ' + pool.length + ' questões';
+
+  openQuizPool(pool, title);
+});
+
+/* ======================================================================
+   PRATICAR POR MATÉRIA (grid)
+   ====================================================================== */
+function loadBestScore(key){
+  try{ var v = localStorage.getItem('pmdf_best_' + key); return v ? JSON.parse(v) : null; }catch(e){ return null; }
+}
+function saveBestScore(key, hits, total){
+  try{
+    var current = loadBestScore(key);
+    var pct = Math.round((hits/total)*100);
+    if (!current || pct > current.pct) localStorage.setItem('pmdf_best_' + key, JSON.stringify({hits:hits, total:total, pct:pct}));
+  }catch(e){}
+}
+function renderSubjectGrid(){
+  var grid = document.getElementById('subject-grid');
+  grid.innerHTML = '';
+  SUBJECT_KEYS.forEach(function(key){
+    var subj = SUBJECTS[key];
+    var count = subj.questions.length;
+    var best = loadBestScore(key);
+    var card = document.createElement('div');
+    card.className = 'subject-card';
+    card.innerHTML =
+      '<div class="grp">' + subj.group + '</div>' +
+      '<div class="name">' + subj.name + '</div>' +
+      '<div class="meta-row"><span>' + count + ' / ' + GOAL_PER_SUBJECT + ' itens</span>' +
+      (best ? '<span class="best">Melhor: ' + best.pct + '%</span>' : '<span>Ainda não praticado</span>') + '</div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + Math.min(100, Math.round((count/GOAL_PER_SUBJECT)*100)) + '%;"></div></div>';
+    card.addEventListener('click', function(){
+      var pool = subj.questions.map(function(q){
+        return { uid: key + '-' + q[0], subjectKey: key, subjectName: subj.name, text: q[1], correct: q[2], comment: q[3] };
+      });
+      openQuizPool(pool, subj.name, key);
+    });
+    grid.appendChild(card);
+  });
+}
+renderSubjectGrid();
+
+/* ======================================================================
+   GENERIC QUIZ ENGINE (used by both simulado builder and per-subject practice)
+   ====================================================================== */
+var quizAnswers = {};
+var quizDoughnut = null;
+var quizBar = null;
+var currentPool = [];
+var currentSingleSubjectKey = null;
+
+function openQuizPool(pool, title, singleSubjectKey){
+  currentPool = pool;
+  currentSingleSubjectKey = singleSubjectKey || null;
+  quizAnswers = {};
+  document.getElementById('quiz-title').textContent = title;
+  document.getElementById('bank-body').classList.add('hide');
+  document.getElementById('mode-toggle').style.display = 'none';
+  document.getElementById('quiz-mode').classList.add('show');
+  document.getElementById('quiz-results').classList.remove('show');
+  document.getElementById('quiz-submit-btn').style.display = 'block';
+  document.getElementById('quiz-reset-btn').classList.remove('show');
+  document.getElementById('quiz-submit-error').classList.remove('show');
+  document.getElementById('quiz-bar-wrap').style.display = 'none';
+
+  var container = document.getElementById('quiz-questions');
+  container.innerHTML = '';
+
+  var multiSubject = new Set(pool.map(function(p){ return p.subjectKey; })).size > 1;
+
+  pool.forEach(function(item, idx){
+    var card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = 'qc-' + item.uid;
+
+    if (multiSubject) {
+      var tag = document.createElement('span');
+      tag.className = 'q-tag';
+      tag.textContent = item.subjectName;
+      card.appendChild(tag);
+    }
+
+    var p = document.createElement('p');
+    p.className = 'q-text';
+    p.innerHTML = '<span class="q-num">' + (idx+1) + '.</span> ' + item.text;
+    card.appendChild(p);
+
+    var row = document.createElement('div');
+    row.className = 'options';
+    ['C','E'].forEach(function(opt){
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.textContent = opt === 'C' ? 'Certo' : 'Errado';
+      btn.onclick = function(){
+        quizAnswers[item.uid] = opt;
+        row.querySelectorAll('.opt-btn').forEach(function(b){ b.classList.remove('selected'); });
+        btn.classList.add('selected');
+      };
+      row.appendChild(btn);
+    });
+    card.appendChild(row);
+
+    var fb = document.createElement('div');
+    fb.id = 'qfb-' + item.uid;
+    fb.className = 'feedback';
+    card.appendChild(fb);
+
+    container.appendChild(card);
+  });
+
+  window.scrollTo({ top: document.getElementById('banco').offsetTop - 60, behavior: 'smooth' });
+}
+
+document.getElementById('quiz-back').addEventListener('click', function(){
+  document.getElementById('bank-body').classList.remove('hide');
+  document.getElementById('quiz-mode').classList.remove('show');
+  document.getElementById('mode-toggle').style.display = 'flex';
+  renderSubjectGrid();
+});
+
+document.getElementById('quiz-submit-btn').addEventListener('click', function(){
+  var errorBox = document.getElementById('quiz-submit-error');
+  var missing = currentPool.filter(function(item){ return !quizAnswers[item.uid]; });
+  if (missing.length > 0) {
+    errorBox.textContent = 'Responda todos os itens antes de corrigir. Faltam ' + missing.length + '.';
+    errorBox.classList.add('show');
+    return;
+  }
+  errorBox.classList.remove('show');
+
+  var hits = 0;
+  var subjectStats = {};
+  var subjectOrder = [];
+
+  currentPool.forEach(function(item){
+    var card = document.getElementById('qc-' + item.uid);
+    var fb = document.getElementById('qfb-' + item.uid);
+    var isRight = quizAnswers[item.uid] === item.correct;
+    if (isRight) hits++;
+
+    if (!subjectStats[item.subjectKey]) {
+      subjectStats[item.subjectKey] = { name: item.subjectName, hits: 0, total: 0 };
+      subjectOrder.push(item.subjectKey);
+    }
+    subjectStats[item.subjectKey].total++;
+    if (isRight) subjectStats[item.subjectKey].hits++;
+
+    card.classList.remove('right','wrong');
+    card.classList.add(isRight ? 'right' : 'wrong');
+    fb.classList.add('show');
+    fb.innerHTML = '<span class="verdict ' + (isRight ? 'right' : 'wrong') + '">' + (isRight ? 'Você acertou' : 'Você errou') + ' — gabarito: ' + (item.correct === 'C' ? 'Certo' : 'Errado') + '</span><div class="comment">' + item.comment + '</div>';
+  });
+
+  var total = currentPool.length;
+  var pct = Math.round((hits/total)*100);
+
+  if (currentSingleSubjectKey) saveBestScore(currentSingleSubjectKey, hits, total);
+
+  document.getElementById('quiz-pct').textContent = pct + '% (' + hits + '/' + total + ')';
+  document.getElementById('quiz-detail').textContent = pct >= 60 ? 'Acima da nota de corte comum. Bom sinal.' : 'Abaixo de 60%. Vale revisar o que errou.';
+
+  if (quizDoughnut) quizDoughnut.destroy();
+  var ctx1 = document.getElementById('quiz-chart-doughnut').getContext('2d');
+  quizDoughnut = new Chart(ctx1, {
+    type: 'doughnut',
+    data: { labels: ['Acertos','Erros'], datasets: [{ data: [hits, total-hits], backgroundColor: ['#ff8c1a','#3d3d26'] }] },
+    options: { plugins: { legend: { position: 'bottom', labels: { color: '#eae6d9', boxWidth: 12, font: { size: 11 } } } }, cutout: '65%' }
+  });
+
+  var barWrap = document.getElementById('quiz-bar-wrap');
+  if (subjectOrder.length > 1) {
+    barWrap.style.display = 'block';
+    var labels = subjectOrder.map(function(k){ var n = subjectStats[k].name; return n.length > 16 ? n.slice(0,16) + '…' : n; });
+    var pcts = subjectOrder.map(function(k){ return Math.round((subjectStats[k].hits/subjectStats[k].total)*100); });
+    var colors = pcts.map(function(p){ return p >= 60 ? '#4a9d5f' : '#c94b3f'; });
+    if (quizBar) quizBar.destroy();
+    var ctx2 = document.getElementById('quiz-chart-bar').getContext('2d');
+    quizBar = new Chart(ctx2, {
+      type: 'bar',
+      data: { labels: labels, datasets: [{ data: pcts, backgroundColor: colors, borderRadius: 4 }] },
+      options: { indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { min:0, max:100, ticks: { color: '#a8a494', font: { size: 10 } } }, y: { ticks: { color: '#a8a494', font: { size: 10 } } } } }
+    });
+  } else {
+    barWrap.style.display = 'none';
+  }
+
+  document.getElementById('quiz-results').classList.add('show');
+  document.getElementById('quiz-submit-btn').style.display = 'none';
+  document.getElementById('quiz-reset-btn').classList.add('show');
+});
+
+document.getElementById('quiz-reset-btn').addEventListener('click', function(){
+  openQuizPool(shuffleArray(currentPool), document.getElementById('quiz-title').textContent, currentSingleSubjectKey);
+});
+
+/* ======================================================================
+   EDITAL VERTICALIZADO
+   ====================================================================== */
+function loadTopicState(){
+  try{ return JSON.parse(localStorage.getItem('pmdf_edital_topics') || '{}'); }catch(e){ return {}; }
+}
+function saveTopicState(state){
+  try{ localStorage.setItem('pmdf_edital_topics', JSON.stringify(state)); }catch(e){}
+}
+
+var topicState = loadTopicState();
+var editalProgressChart = null;
+
+function updateEditalProgress(){
+  var total = 0, done = 0;
+  SUBJECT_KEYS.forEach(function(key){
+    SUBJECTS[key].topicos.forEach(function(t, i){
+      total++;
+      if (topicState[key + '-' + i]) done++;
+    });
+  });
+  var pct = total === 0 ? 0 : Math.round((done/total)*100);
+  document.getElementById('edital-progress-pct').textContent = pct + '%';
+  document.getElementById('edital-progress-label').textContent = done + ' de ' + total + ' tópicos estudados';
+  if (editalProgressChart) editalProgressChart.destroy();
+  var ctx = document.getElementById('edital-progress-chart').getContext('2d');
+  editalProgressChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: { datasets: [{ data: [done, total-done], backgroundColor: ['#ff8c1a', '#22221a'], borderWidth: 0 }] },
+    options: { cutout: '70%', plugins: { legend: { display: false }, tooltip: { enabled: false } } }
+  });
+}
+
+function renderEditalList(){
+  var listEl = document.getElementById('edital-list');
+  listEl.innerHTML = '';
+
+  SUBJECT_KEYS.forEach(function(key){
+    var subj = SUBJECTS[key];
+    var block = document.createElement('div');
+    block.className = 'subj-block';
+
+    var head = document.createElement('button');
+    head.className = 'subj-block-head';
+    head.type = 'button';
+
+    function subjPct(){
+      var done = subj.topicos.filter(function(t,i){ return topicState[key + '-' + i]; }).length;
+      return Math.round((done / subj.topicos.length) * 100);
+    }
+
+    head.innerHTML =
+      '<div class="top-row"><span class="name">' + subj.name + '</span><span class="arrow">▾</span></div>' +
+      '<div class="pct" id="subj-pct-' + key + '">' + subjPct() + '% concluído</div>';
+
+    var body = document.createElement('div');
+    body.className = 'subj-block-body';
+    var inner = document.createElement('div');
+    inner.className = 'subj-block-body-inner';
+
+    subj.topicos.forEach(function(topic, i){
+      var ck = key + '-' + i;
+      var row = document.createElement('div');
+      row.className = 'topic-check' + (topicState[ck] ? ' checked' : '');
+      row.innerHTML = '<span class="box">✓</span><span class="txt">' + topic + '</span>';
+      row.addEventListener('click', function(){
+        topicState[ck] = !topicState[ck];
+        row.classList.toggle('checked', topicState[ck]);
+        saveTopicState(topicState);
+        document.getElementById('subj-pct-' + key).textContent = subjPct() + '% concluído';
+        updateEditalProgress();
+      });
+      inner.appendChild(row);
+    });
+
+    var link = document.createElement('a');
+    link.href = subj.link; link.target = '_blank'; link.rel = 'noopener';
+    link.textContent = '↗ ' + subj.linkLabel;
+    inner.appendChild(link);
+
+    body.appendChild(inner);
+    head.addEventListener('click', function(){
+      var isOpen = block.classList.contains('open');
+      block.classList.toggle('open');
+      body.style.maxHeight = isOpen ? '0px' : (inner.scrollHeight + 20) + 'px';
+    });
+
+    block.appendChild(head);
+    block.appendChild(body);
+    listEl.appendChild(block);
+  });
+
+  updateEditalProgress();
+}
+renderEditalList();
+</script>
+</body>
+</html>
